@@ -1,6 +1,6 @@
 // Edit this object to change the question and solution. Refresh the browser to see edits.
 export const examples = {
-  edgeX: {
+  'cube-edge': {
     label: 'EDGE · (0, 0, 0) TO (1, 0, 0)',
     title: 'The length of one edge',
     question: 'Use a line integral to find the length of the edge from (0, 0, 0) to (1, 0, 0).',

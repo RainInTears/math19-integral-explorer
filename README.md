@@ -41,7 +41,9 @@ Save, refresh the browser, and select the edge again. `\n` inside a formula star
 - index.html: page structure and local library imports.
 - style.css: colors, spacing, and phone layout.
 - examples.js: editable math content.
-- app.js: the cube, labels, rotation, picking, and card rendering.
+- app.js: connects model selections to the solution panel.
+- scene.js: the cube, labels, rotation, picking, and highlighting (3d-interaction).
+- panel.js: looks up an example ID and renders its card (example-panel).
 - vendor/: pinned Three.js 0.180.0 and OrbitControls, with the original MIT license.
 
 The module and controls setup follows the [official Three.js installation guide](https://threejs.org/manual/pages/installation.html).
@@ -50,10 +52,10 @@ The module and controls setup follows the [official Three.js installation guide]
 
 No face selection is implemented yet. When you are ready:
 
-1. Copy the `edgeX` object inside examples.js, call the copy `faceZ`, and replace its question and solution.
-2. In app.js, create a `THREE.PlaneGeometry(1, 1)` mesh at `(0.5, 0.5, 1)` for the top face, z = 1. Give its material `side: THREE.DoubleSide` so it can be selected from either side.
+1. Copy the `cube-edge` object inside examples.js, call the copy `cube-face`, and replace its question and solution.
+2. In scene.js, create a `THREE.PlaneGeometry(1, 1)` mesh at `(0.5, 0.5, 1)` for the top face, z = 1. Give its material `side: THREE.DoubleSide` so it can be selected from either side.
 3. In the existing pointerup handler, keep the drag check first. After checking the edge, raycast against the new face. Test the edge first so it has priority where the two meet.
-4. When the face is hit, highlight its material and call `showExample(examples.faceZ)`. This reuses the card without copying its rendering code.
+4. When the face is hit, highlight its material and call `onSelect('cube-face')`. app.js forwards that ID to the panel, reusing the card without copying its rendering code.
 
 ## Verification
 
@@ -78,3 +80,25 @@ Verified the parameterization, derivative, ds = dt, integral, and answer. Inspec
 ### Limits
 
 Phone-width testing used desktop browser resizing, not a physical phone. Real touchscreen gestures, multi-touch cancellation, and other browsers were not verified. The JavaScript files passed syntax checks. Use the command above to start a preview from your own clone. The browser verification described here was performed on the source prototype before it was copied into this repository.
+
+## Shared model–panel interface
+
+The model reports an example ID through a callback. It does not import panel.js or examples.js:
+
+```js
+// scene.js: after highlighting the selected object
+onSelect('cube-edge');
+```
+
+The panel exports a function that accepts the same ID:
+
+```js
+// panel.js: Kelly can call this without waiting for new model features
+showExample('cube-edge');
+```
+
+app.js connects them with `initScene(showExample)`. Example content is stored as `examples['cube-edge']` in examples.js. Unknown IDs log a warning and keep the current card unchanged.
+
+Agreed IDs: cube-edge, cube-face, cube-volume, sphere-volume-double, sphere-volume-triple. Only cube-edge is implemented now. Add the content and model support before using the other IDs.
+
+Coordinate this initial split with Kelly: commit it on 3d-interaction, open a pull request into main, then have Kelly update her branch from main before editing panel.js. No commit, push, or merge is performed by this refactor itself.
