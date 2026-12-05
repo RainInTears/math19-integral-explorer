@@ -3,30 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>One edge, one integral · Math 19</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Integral Explorer · Math 19</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css?v=blue-math-1">
   <script type="importmap">
     {"imports": {"three": "./vendor/three.module.js", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"}}
   </script>
 </head>
 <body>
   <main>
-    <header><p class="eyebrow">MATH 19 <span>/</span> HOMEWORK OMEGA</p><h1>One edge, <em>one integral.</em></h1><p class="header-note">A small exploration<br>of geometry & calculus.</p></header>
+    <header><p class="eyebrow">MATH 19 <span>/</span> HOMEWORK OMEGA</p><h1>Integral <em>Explorer</em></h1><p class="header-note">A small exploration<br>of geometry & calculus.</p></header>
     <div class="workspace">
       <section class="explorer" aria-label="Interactive unit cube">
         <div class="scene-heading"><span>EXPLORE THE UNIT CUBE</span><span class="domain">[0, 1]³</span></div>
         <div id="scene"><p id="loading" role="status">Loading the cube…</p></div>
-        <div class="scene-footer"><p>Drag to rotate · Click the blue edge to explore</p><button id="select-edge" type="button" disabled aria-pressed="false">Select this edge</button><p class="endpoints">(0, 0, 0) to (1, 0, 0)</p></div>
+        <div class="scene-footer">
+          <p>Drag to rotate · Click the edge or top face</p>
+          <div class="scene-controls" role="group" aria-label="Select a part of the cube">
+            <button id="select-edge" type="button" disabled aria-pressed="false">Edge</button>
+            <button id="select-face" type="button" disabled aria-pressed="false">Face</button>
+            <button id="select-interior" type="button" disabled aria-pressed="false">Interior</button>
+          </div>
+          <p id="selection-description" class="endpoints" role="status">Choose an edge, the top face, or the interior.</p>
+        </div>
       </section>
       <aside id="card" aria-live="polite" aria-atomic="true">
-        <p class="eyebrow">THE LINE INTEGRAL</p><h2>Length, along<br><em>a curve.</em></h2><p>A familiar edge. A different way to measure it.</p><div class="empty-formula"><span>L</span> = ∫<sub>C</sub> 1 <span>ds</span></div><div class="card-prompt"><span class="prompt-mark" aria-hidden="true">C</span><p>Select the blue edge to follow the calculation, one step at a time.</p></div><p class="quiet">Or use “Select this edge” below the cube.</p>
+        <p class="eyebrow">ONE SHAPE, THREE INTEGRALS</p><h2>From a line<br><em>to a volume.</em></h2><p>Measure the edge, top face, or interior of a unit cube.</p><div class="empty-formula"><span>L</span> = ∫<sub>C</sub> 1 <span>ds</span></div><div class="card-prompt"><span class="prompt-mark" aria-hidden="true">C</span><p>Choose a part of the cube to follow its calculation, one step at a time.</p></div><p class="quiet">Use the buttons below the cube for easier selection.</p>
       </aside>
     </div>
-    <footer><span>GEOMETRY, MADE TANGIBLE.</span><span>Math 19 · An interactive study</span></footer>
+    <footer><span>MATH 19 / INTERACTIVE REVIEW</span><span>Math 19 · An interactive study</span></footer>
   </main>
   <script type="module">
-    import('./app.js').catch(error => {
-      document.querySelector('#loading').textContent = 'The 3D view could not load. Open this page through the local preview server and use a browser with WebGL enabled.';
+    import('./app.js?v=blue-math-1').catch(error => {
+      const loading = document.querySelector('#loading');
+      if (loading) loading.textContent = 'The 3D view could not load. Open this page through the local preview server and use a browser with WebGL enabled.';
       console.error(error);
     });
   </script>

@@ -1,4 +1,5 @@
 import { examples } from './examples.js';
+import { renderMath } from './math.js';
 
 const card = document.querySelector('#card');
 
@@ -20,12 +21,12 @@ export function showExample(exampleId) {
   const steps = document.createElement('ol'); steps.className = 'steps';
   example.steps.forEach(step => {
     const li = document.createElement('li');
-    li.append(textElement('h3', step.title), textElement('div', step.math, 'math'),
+    li.append(textElement('h3', step.title), renderMath(step.math),
       textElement('p', step.explanation));
     steps.append(li);
   });
   const answer = document.createElement('div'); answer.className = 'answer';
-  answer.append(textElement('span', 'EDGE LENGTH'), textElement('strong', example.answer));
+  answer.append(textElement('span', example.answerLabel || 'EDGE LENGTH'), textElement('strong', example.answer));
   card.append(steps, answer);
   return true;
 }
