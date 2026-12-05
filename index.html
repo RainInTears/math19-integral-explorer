@@ -5,36 +5,117 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Integral Explorer · Math 19</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=blue-math-1">
+  <link rel="stylesheet" href="style.css?v=shape-home-1">
   <script type="importmap">
     {"imports": {"three": "./vendor/three.module.js", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"}}
   </script>
 </head>
 <body>
   <main>
-    <header><p class="eyebrow">MATH 19 <span>/</span> HOMEWORK OMEGA</p><h1>Integral <em>Explorer</em></h1><p class="header-note">A small exploration<br>of geometry & calculus.</p></header>
+    <header class="site-header">
+      <a class="brand" href="#/" aria-label="Integral Explorer home"><span class="brand-mark" aria-hidden="true">∫</span> Integral Explorer</a>
+      <nav aria-label="Main navigation">
+        <a id="nav-shapes" href="#/">Explore shapes</a>
+        <a id="nav-topics" href="#/topics">Examples & topics</a>
+      </nav>
+    </header>
+
+    <section id="home-view" aria-labelledby="home-title">
+      <div class="home-hero">
+        <p class="eyebrow">A VISUAL COMPANION TO MATH 19</p>
+        <h1 id="home-title" tabindex="-1">Start with a shape.<br>See the mathematics.</h1>
+        <p>Explore the geometry. Follow the integral.</p>
+      </div>
+      <section aria-labelledby="shapes-title">
+        <div class="section-heading"><h2 id="shapes-title">Explore shapes</h2><span>Choose your starting point</span></div>
+        <div class="shape-grid">
+          <a class="shape-card" href="#/cube" aria-label="Explore the cube">
+            <div class="shape-art" aria-hidden="true">
+              <svg viewBox="0 0 360 200" fill="none">
+                <path d="M121 64 202 36 259 73 177 102Z" fill="#edf0f3"/>
+                <path d="M121 64 177 102 177 170 121 132Z" fill="#f8f9fa"/>
+                <path d="M177 102 259 73 259 141 177 170Z" fill="#e5e8ec"/>
+                <path d="M121 64 202 36 259 73 259 141 177 170 121 132Z" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M121 64 177 102 259 73M177 102V170" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M121 132 202 103 259 141M202 36V103" stroke="#a3a8b0" stroke-width="1.2" stroke-dasharray="4 4"/>
+                <path d="M121 132 89 147M121 132V38M121 132 148 151" stroke="#a3a8b0"/>
+                <text x="79" y="155">y</text><text x="118" y="28">z</text><text x="152" y="160">x</text>
+              </svg>
+              <span class="art-coordinate">[0, 1]³</span>
+            </div>
+            <div class="shape-card-copy"><div><h3>Cube</h3><p>An edge. A face. A solid.</p></div><span class="open-label">Explore cube</span></div>
+          </a>
+          <a class="shape-card" href="#/circle" aria-label="Explore the unit circle">
+            <div class="shape-art" aria-hidden="true">
+              <svg viewBox="0 0 360 200" fill="none">
+                <defs><marker id="circle-entry-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="m1 1 7 4-7 4" fill="currentColor"/></marker></defs>
+                <path d="M75 101H288M181 183V18" stroke="#bcc1c8" stroke-width="1"/>
+                <circle cx="181" cy="101" r="65" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M246 101A65 65 0 0 0 181 36M116 101A65 65 0 0 0 181 166" stroke="currentColor" stroke-width="1.8" marker-end="url(#circle-entry-arrow)"/>
+                <path d="M246 115V83M197 36H165" stroke="#818995" stroke-width="1.2" marker-end="url(#circle-entry-arrow)"/>
+                <circle cx="246" cy="101" r="3" fill="currentColor"/>
+                <text x="292" y="106">x</text><text x="187" y="22">y</text><text x="252" y="122">(1,0)</text>
+              </svg>
+              <span class="art-coordinate">x² + y² = 1</span>
+            </div>
+            <div class="shape-card-copy"><div><h3>Circle</h3><p>A curve with a sense of direction.</p></div><span class="open-label">Explore circle</span></div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Kelly owns the contents of these mounts; this change provides structure only. -->
+      <section id="home-content" class="home-content" aria-labelledby="content-title">
+        <div class="section-heading"><h2 id="content-title" tabindex="-1">Examples & topics</h2><span>Another way into the mathematics</span></div>
+        <div class="content-slots">
+          <div id="home-examples" data-content-slot="home-examples" class="content-slot"><span class="slot-label">WORKED EXAMPLES</span><h3>Follow a problem, step by step.</h3><p>Complete examples will appear here.</p></div>
+          <div id="home-topics" data-content-slot="home-topics" class="content-slot"><span class="slot-label">TOPIC CARDS</span><h3>Find the method you need.</h3><p>Review cards will appear here.</p></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="shape-view" hidden aria-labelledby="shape-title">
+      <div class="shape-page-heading">
+        <a class="back-link" href="#/">Back to home</a>
+        <p class="eyebrow">EXPLORE SHAPES / <span id="shape-breadcrumb">CUBE</span></p>
+        <h1 id="shape-title" tabindex="-1">Cube</h1>
+        <p id="shape-summary">Explore an edge, a face, and the interior.</p>
+      </div>
     <div class="workspace">
       <section class="explorer" aria-label="Interactive unit cube">
-        <div class="scene-heading"><span>EXPLORE THE UNIT CUBE</span><span class="domain">[0, 1]³</span></div>
+        <div class="scene-heading"><span id="model-title">EXPLORE THE UNIT CUBE</span><span id="model-domain" class="domain">[0, 1]³</span></div>
         <div id="scene"><p id="loading" role="status">Loading the cube…</p></div>
         <div class="scene-footer">
-          <p>Drag to rotate · Click the edge or top face</p>
-          <div class="scene-controls" role="group" aria-label="Select a part of the cube">
+          <p id="scene-hint">Drag to rotate · Click the edge or top face</p>
+          <div id="cube-controls" class="scene-controls" role="group" aria-label="Select a part of the cube">
             <button id="select-edge" type="button" disabled aria-pressed="false">Edge</button>
             <button id="select-face" type="button" disabled aria-pressed="false">Face</button>
             <button id="select-interior" type="button" disabled aria-pressed="false">Interior</button>
           </div>
+          <div id="circle-controls" class="scene-controls" hidden>
+            <button id="select-circle" type="button" disabled aria-pressed="false">Select circular path</button>
+          </div>
+          <div id="circle-legend" hidden>
+            <p><span class="path-swatch" aria-hidden="true"></span>Path direction: counterclockwise from +z</p>
+            <p><span class="field-swatch" aria-hidden="true"></span>Vector field: F(x, y) = (−y, x)</p>
+          </div>
           <p id="selection-description" class="endpoints" role="status">Choose an edge, the top face, or the interior.</p>
         </div>
       </section>
-      <aside id="card" aria-live="polite" aria-atomic="true">
+      <aside data-content-slot="cube-panel" id="card" aria-live="polite" aria-atomic="true">
         <p class="eyebrow">ONE SHAPE, THREE INTEGRALS</p><h2>From a line<br><em>to a volume.</em></h2><p>Measure the edge, top face, or interior of a unit cube.</p><div class="empty-formula"><span>L</span> = ∫<sub>C</sub> 1 <span>ds</span></div><div class="card-prompt"><span class="prompt-mark" aria-hidden="true">C</span><p>Choose a part of the cube to follow its calculation, one step at a time.</p></div><p class="quiet">Use the buttons below the cube for easier selection.</p>
       </aside>
+      <aside id="circle-panel" data-content-slot="circle-panel" hidden>
+        <p class="eyebrow">EXAMPLES & TOPICS</p>
+        <h2>Follow the calculation.</h2>
+        <p>Worked examples and topic cards for the unit circle will appear here.</p>
+        <p id="circle-panel-status" class="panel-selection" role="status">Select the circular path in the model.</p>
+      </aside>
     </div>
-    <footer><span>MATH 19 / INTERACTIVE REVIEW</span><span>Math 19 · An interactive study</span></footer>
+    </section>
+    <footer><span>MATH 19 / INTERACTIVE REVIEW</span><span>Integral Explorer</span></footer>
   </main>
   <script type="module">
-    import('./app.js?v=blue-math-1').catch(error => {
+    import('./app.js?v=shape-home-1').catch(error => {
       const loading = document.querySelector('#loading');
       if (loading) loading.textContent = 'The 3D view could not load. Open this page through the local preview server and use a browser with WebGL enabled.';
       console.error(error);

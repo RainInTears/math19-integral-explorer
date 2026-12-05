@@ -119,3 +119,37 @@ math: String.raw`A = \int_0^1\int_0^1 1\,du\,dv = 1`
 Use an array for multiple lines so bounds and derivatives remain readable on phones. math.js uses KaTeX with HTML for display and MathML for accessibility; see the [KaTeX API](https://katex.org/docs/api). Its files and fonts are stored locally, so no CDN is needed at runtime. Interface text uses system sans-serif fonts; mathematical symbols retain standard math fonts.
 
 All 15 example formula lines passed strict KaTeX rendering checks. The double integral was visually checked, and the triple integral fit at a 390-pixel browser viewport. The formulas are not screenshots.
+
+## Unit circle model: scene-only handoff
+
+This branch adds the team notes’ unit-circle work example (Math HW Omega.pdf, pp. 2–3) as a 3D scene. The curve is x² + y² = 1 in z = 0. Dark-blue arrowheads show counterclockwise traversal when viewed from +z; lighter-blue arrows show F(x,y) = (−y,x), with lengths proportional to field magnitude. No filled disk is selected.
+
+Click the circular path or use **Select circular path**. Selection calls the existing callback with `line-circle-work`. app.js also dispatches `integral-example-selected` with `event.detail.exampleId`; #scene exposes the current selection as data-example-id. The optional onModelChange callback reports cube or circle.
+
+No circle explanation, worked solution, or topic directory is authored here. panel.js and examples.js are unchanged. While viewing the circle, the cube card is hidden and the circle-specific content mount is shown. Kelly can connect her card to line-circle-work through that mount.
+
+Returning home and reopening Cube restores the previous cube selection and its existing card. This model is separate from the planned double/triple sphere-volume views.
+
+Unit-circle verification: direct curve picking and keyboard/button selection reported line-circle-work; a drag did not select the curve. Switching to the cube restored its selected top face and card. Browser layouts were inspected at 1200 × 900 and 390 × 844. Numeric checks confirmed that the path tangent matches F on the unit circle and has positive z orientation. Physical phone touch and multi-touch were not tested.
+
+## Home page and separate learning pages
+
+The site now opens on a shape-selection home page. Click a shape card to enter its own learning view; use Back to home or browser Back/Forward to navigate. There are no cube/circle switch buttons inside the model. These are distinct hash routes within the same static site, so no backend or special hosting rewrite is required:
+
+- `#/`: home and shape entries.
+- `#/cube`: cube model and existing cube cards.
+- `#/circle`: unit circle and its reserved card area.
+- `#/topics`: home scrolled to the examples/topics area.
+
+Kelly owns the contents of these stable mounts:
+
+- `#home-examples`, `data-content-slot="home-examples"`: home example entries.
+- `#home-topics`, `data-content-slot="home-topics"`: home topic cards.
+- `#card`, `data-content-slot="cube-panel"`: existing cube card renderer.
+- `#circle-panel`, `data-content-slot="circle-panel"`: circle examples/topic cards.
+
+The placeholders reserve layout only; they are not completed topic content. panel.js and examples.js are unchanged by this navigation/UI change. The circle model still reports `line-circle-work`, and document receives `integral-example-selected` with `event.detail.exampleId`. app.js currently updates only selection status in the circle mount.
+
+scene.js now returns `{ showModel, setActive }` from initScene. app.js owns routing; the 3D scene initializes only when a learning page is opened and stops rendering while the home page is visible. The existing callbacks remain available.
+
+Home/navigation verification: inspected the homepage at 1200 × 1000 and 390 × 844, verified both shape entries, Back to home, browser Back/Forward, and a direct Circle-route reload. The home topic link scrolls to its reserved section. Mobile Circle selection reported line-circle-work while the unrelated cube card remained hidden. No horizontal overflow was observed. A fresh homepage creates no WebGL canvas; scene initialization is deferred until opening a shape. JavaScript syntax and diff checks passed. An independent visual review rated the initial design 8.7/10; its arrow-direction and active-navigation findings were corrected. Physical phone touch was not tested.

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // Public interface: report the selected example ID without rendering its card.
-export function initScene(onSelect) {
+export function initScene(onSelect, { onModelChange = () => {} } = {}) {
   const container = document.querySelector('#scene');
   const buttons = {
     'cube-edge': document.querySelector('#select-edge'),
@@ -11,6 +11,14 @@ export function initScene(onSelect) {
   };
   const description = document.querySelector('#selection-description');
   const scene = new THREE.Scene();
+  const cubeGroup = new THREE.Group();
+  const circleGroup = new THREE.Group();
+  circleGroup.visible = false;
+  scene.add(cubeGroup, circleGroup);
+  let activeModel = 'cube';
+  let cubeSelection = null;
+  let circleSelected = false;
+  const curveButton = document.querySelector('#select-circle');
   // Math convention: z points up. The cube really occupies [0, 1] in each axis.
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
   camera.up.set(0, 0, 1);
@@ -30,25 +38,25 @@ export function initScene(onSelect) {
     side: THREE.DoubleSide, depthWrite: false,
   }));
   cube.position.set(0.5, 0.5, 0.5);
-  scene.add(cube);
+  cubeGroup.add(cube);
   const outline = new THREE.LineSegments(new THREE.EdgesGeometry(geometry),
     new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.65 }));
   outline.position.copy(cube.position);
-  scene.add(outline);
+  cubeGroup.add(outline);
 
   // One representative edge and the top face are selectable; other faces are ignored.
   const edge = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0),
   ]), new THREE.LineBasicMaterial({ color: 0x225ce0, depthTest: false }));
   edge.renderOrder = 3;
-  scene.add(edge);
+  cubeGroup.add(edge);
   // A slim cylinder gives the edge a consistent visible thickness in WebGL.
   const edgeBar = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 12),
     new THREE.MeshBasicMaterial({ color: 0x225ce0, depthTest: false }));
   edgeBar.rotation.z = -Math.PI / 2;
   edgeBar.position.set(0.5, 0, 0);
   edgeBar.renderOrder = 4;
-  scene.add(edgeBar);
+  cubeGroup.add(edgeBar);
 
   // PlaneGeometry lies in the xy plane: this is precisely the top face z = 1.
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
@@ -57,7 +65,7 @@ export function initScene(onSelect) {
       polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   face.position.set(0.5, 0.5, 1);
   face.renderOrder = 2;
-  scene.add(face);
+  cubeGroup.add(face);
 
   // Equal-volume sample points make the selected interior visible through the shell.
   const samples = [];
@@ -71,9 +79,9 @@ export function initScene(onSelect) {
   const interior = new THREE.Points(interiorGeometry,
     new THREE.PointsMaterial({ color: 0x2563eb, size: 0.035 }));
   interior.visible = false;
-  scene.add(interior);
+  cubeGroup.add(interior);
 
-  function addLabel(text, position, color) {
+  function addLabel(text, position, color, parent = cubeGroup) {
     const canvas = document.createElement('canvas');
     canvas.width = 256; canvas.height = 64;
     const ctx = canvas.getContext('2d');
@@ -83,20 +91,22 @@ export function initScene(onSelect) {
       map: new THREE.CanvasTexture(canvas), depthTest: false,
     }));
     sprite.position.copy(position); sprite.scale.set(0.8, 0.2, 1); sprite.renderOrder = 5;
-    scene.add(sprite);
+    parent.add(sprite);
   }
   [
     ['x', new THREE.Vector3(1, 0, 0), 0x475569, '#475569'],
     ['y', new THREE.Vector3(0, 1, 0), 0x64748b, '#64748b'],
     ['z', new THREE.Vector3(0, 0, 1), 0x2563eb, '#2563eb'],
   ].forEach(([name, direction, color, cssColor]) => {
-    scene.add(new THREE.ArrowHelper(direction, new THREE.Vector3(), 1.36, color, 0.085, 0.045));
+    cubeGroup.add(new THREE.ArrowHelper(direction, new THREE.Vector3(), 1.36, color, 0.085, 0.045));
     addLabel(name, direction.clone().multiplyScalar(1.5), cssColor);
   });
   addLabel('(0,0,0)', new THREE.Vector3(-0.08, -0.08, -0.15), '#3e5268');
   addLabel('(1,0,0)', new THREE.Vector3(1.04, -0.06, -0.15), '#3e5268');
 
   function selectExample(exampleId) {
+    cubeSelection = exampleId;
+    container.dataset.exampleId = exampleId;
     const edgeSelected = exampleId === 'cube-edge';
     const faceSelected = exampleId === 'cube-face';
     const volumeSelected = exampleId === 'cube-volume';
@@ -121,6 +131,94 @@ export function initScene(onSelect) {
   }
   for (const [id, button] of Object.entries(buttons)) {
     button.addEventListener('click', () => selectExample(id));
+  }
+
+  // Unit circle: x² + y² = 1, z = 0. No disk is selected or filled.
+  const circlePoints = [];
+  for (let i = 0; i < 160; i++) {
+    const t = 2 * Math.PI * i / 160;
+    circlePoints.push(new THREE.Vector3(Math.cos(t), Math.sin(t), 0));
+  }
+  const circleLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(circlePoints),
+    new THREE.LineBasicMaterial({ color: 0x475569 }));
+  const circleTube = new THREE.Mesh(new THREE.TorusGeometry(1, 0.014, 8, 160),
+    new THREE.MeshBasicMaterial({ color: 0x475569 }));
+  circleGroup.add(circleLine, circleTube);
+
+  // F(x,y) = (-y,x). Arrow length is 0.27 times the field magnitude.
+  // At (1,0), the field points in +y, not radially outward.
+  for (const radius of [0.5, 1.4]) {
+    for (let i = 0; i < 8; i++) {
+      const angle = 2 * Math.PI * (i + 0.35) / 8;
+      const x = radius * Math.cos(angle);
+      const y = radius * Math.sin(angle);
+      const field = new THREE.Vector3(-y, x, 0);
+      const length = 0.27 * field.length();
+      circleGroup.add(new THREE.ArrowHelper(field.clone().normalize(),
+        new THREE.Vector3(x, y, 0), length, 0x3b82f6, length * 0.28, length * 0.13));
+    }
+  }
+  // Arrowheads lie on the curve and point along r'(t) = (-sin t, cos t, 0).
+  for (const angle of [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2]) {
+    const tangent = new THREE.Vector3(-Math.sin(angle), Math.cos(angle), 0);
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.16, 12),
+      new THREE.MeshBasicMaterial({ color: 0x2563eb }));
+    head.position.set(Math.cos(angle), Math.sin(angle), 0);
+    head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+    circleGroup.add(head);
+  }
+  const circleAxes = [
+    ['x', new THREE.Vector3(1, 0, 0)],
+    ['y', new THREE.Vector3(0, 1, 0)],
+    ['z', new THREE.Vector3(0, 0, 1)],
+  ];
+  for (const [name, direction] of circleAxes) {
+    // The x and y axes extend through the origin in both directions.
+    const origin = name === 'z' ? new THREE.Vector3() : direction.clone().multiplyScalar(-1.7);
+    const length = name === 'z' ? 1.15 : 3.4;
+    circleGroup.add(new THREE.ArrowHelper(direction, origin, length, 0x94a3b8, 0.09, 0.045));
+    addLabel(name, direction.clone().multiplyScalar(name === 'z' ? 1.3 : 1.85), '#64748b', circleGroup);
+  }
+  addLabel('(1,0)', new THREE.Vector3(1.18, -0.15, 0), '#475569', circleGroup);
+  addLabel('(0,1)', new THREE.Vector3(0.05, 1.18, 0), '#475569', circleGroup);
+
+  function selectCircle() {
+    circleSelected = true;
+    circleLine.material.color.set(0x2563eb);
+    circleTube.material.color.set(0x2563eb);
+    curveButton.setAttribute('aria-pressed', 'true');
+    description.textContent = 'Selected: the unit circle, counterclockwise from +z.';
+    container.dataset.exampleId = 'line-circle-work';
+    onSelect('line-circle-work');
+  }
+  curveButton.addEventListener('click', selectCircle);
+
+  function showModel(modelId) {
+    activeModel = modelId;
+    const isCube = modelId === 'cube';
+    cubeGroup.visible = isCube;
+    circleGroup.visible = !isCube;
+    document.querySelector('#cube-controls').hidden = !isCube;
+    document.querySelector('#circle-controls').hidden = isCube;
+    document.querySelector('#circle-legend').hidden = isCube;
+    document.querySelector('#model-title').textContent = isCube ? 'EXPLORE THE UNIT CUBE' : 'EXPLORE THE UNIT CIRCLE';
+    document.querySelector('#model-domain').textContent = isCube ? '[0, 1]³' : 'x² + y² = 1';
+    document.querySelector('#scene-hint').textContent = isCube
+      ? 'Drag to rotate · Click the edge or top face'
+      : 'Drag to rotate · Click the circular path';
+    document.querySelector('.explorer').setAttribute('aria-label', isCube ? 'Interactive unit cube' : 'Interactive unit circle');
+    controls.target.set(isCube ? 0.5 : 0, isCube ? 0.5 : 0, isCube ? 0.5 : 0);
+    camera.position.set(isCube ? 2.25 : 2, isCube ? -2.5 : -2.4, isCube ? 2.1 : 4.4);
+    controls.update();
+    onModelChange(modelId);
+    if (isCube && cubeSelection) selectExample(cubeSelection);
+    else if (!isCube && circleSelected) selectCircle();
+    else {
+      delete container.dataset.exampleId;
+      description.textContent = isCube
+        ? 'Choose an edge, the top face, or the interior.'
+        : 'Follow the arrows counterclockwise, viewed from +z.';
+    }
   }
 
   const raycaster = new THREE.Raycaster();
@@ -149,6 +247,10 @@ export function initScene(onSelect) {
     pointer.set((event.clientX - rect.left) / rect.width * 2 - 1,
       -(event.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
+    if (activeModel === 'circle') {
+      if (raycaster.intersectObject(circleLine).length) selectCircle();
+      return;
+    }
     // Test the edge first, then the supported face. Interior selection uses its button.
     if (raycaster.intersectObject(edge).length) selectExample('cube-edge');
     else if (raycaster.intersectObject(face).length) selectExample('cube-face');
@@ -162,11 +264,18 @@ export function initScene(onSelect) {
 
   new ResizeObserver(() => {
     const { width, height } = container.getBoundingClientRect();
+    if (width <= 0 || height <= 0) return;
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   }).observe(container);
   document.querySelector('#loading').remove();
-  for (const button of Object.values(buttons)) button.disabled = false;
-  renderer.setAnimationLoop(() => renderer.render(scene, camera));
+  for (const button of [...Object.values(buttons), curveButton]) button.disabled = false;
+  function setActive(active) {
+    controls.enabled = active;
+    if (!active) { gesture = null; activePointers.clear(); }
+    renderer.setAnimationLoop(active ? () => renderer.render(scene, camera) : null);
+  }
+  setActive(true);
+  return { showModel, setActive };
 }
