@@ -1,6 +1,6 @@
-# One edge, one integral
+# Integral Explorer
 
-A local Math 19 prototype made with HTML, CSS, JavaScript, and Three.js. Only the edge from (0,0,0) to (1,0,0) is selectable.
+A local Math 19 prototype made with HTML, CSS, JavaScript, and Three.js. Select one representative edge, the top face (z = 1), or the whole interior of the unit cube.
 
 ## Open the preview
 
@@ -20,8 +20,11 @@ This is a static file preview server, not an application backend. Nothing is pub
 ## Try it
 
 - Drag inside the cube area to rotate the view.
-- Click the blue edge to turn it gold and reveal the solution.
-- Or press **Select this edge**. The button uses the same selection function.
+- Click the blue edge to turn it blue and reveal the solution.
+- Click the top face to highlight its area.
+- Or use **Edge**, **Face**, and **Interior**. The buttons use the same selection function as direct picking. Interior selection uses its button.
+- Each selection clears the previous highlight and displays its matching example.
+- Dots in the interior view represent sample points throughout the volume; they are not extra selectable objects.
 - Refresh the page to return to the initial state.
 - On a narrow screen, scroll below the cube to read the card.
 
@@ -29,12 +32,12 @@ This is a static file preview server, not an application backend. Nothing is pub
 
 Open examples.js in a text editor. Change only the words between quotes, and keep the commas and brackets.
 
-- Line 5: card title.
-- Line 6: question.
-- Lines 8–10: the three solution steps. Each has a title, a formula (`math`), and an explanation.
-- Line 12: final answer.
+- `title`: card title.
+- `question`: the problem statement.
+- `steps`: solution steps, each with a title, a formula (`math`), and an explanation.
+- `answer`: final answer; `answerLabel` optionally changes its heading.
 
-Save, refresh the browser, and select the edge again. `\n` inside a formula starts a new line. Changing these words does not change the cube or the edge geometry.
+Save, refresh the browser, and select the relevant part again. Formulas now use TeX inside String.raw backticks. Use an array of formula strings for separate lines. Changing the example content does not change the cube geometry.
 
 ## What each file does
 
@@ -44,18 +47,16 @@ Save, refresh the browser, and select the edge again. `\n` inside a formula star
 - app.js: connects model selections to the solution panel.
 - scene.js: the cube, labels, rotation, picking, and highlighting (3d-interaction).
 - panel.js: looks up an example ID and renders its card (example-panel).
-- vendor/: pinned Three.js 0.180.0 and OrbitControls, with the original MIT license.
+- math.js: renders TeX formulas with local KaTeX, including accessible MathML.
+- vendor/: pinned Three.js 0.180.0 and KaTeX 0.16.22 with their original licenses and local math fonts.
 
 The module and controls setup follows the [official Three.js installation guide](https://threejs.org/manual/pages/installation.html).
 
-## Later: add one clickable face
+## Cube selection interface
 
-No face selection is implemented yet. When you are ready:
+scene.js reports cube-edge, cube-face, or cube-volume through the existing onSelect callback. app.js forwards the ID to panel.js. The selected edge lies from (0,0,0) to (1,0,0); the selected face is z = 1; the volume is the full [0,1]³ cube. Other edges and faces are not selectable.
 
-1. Copy the `cube-edge` object inside examples.js, call the copy `cube-face`, and replace its question and solution.
-2. In scene.js, create a `THREE.PlaneGeometry(1, 1)` mesh at `(0.5, 0.5, 1)` for the top face, z = 1. Give its material `side: THREE.DoubleSide` so it can be selected from either side.
-3. In the existing pointerup handler, keep the drag check first. After checking the edge, raycast against the new face. Test the edge first so it has priority where the two meet.
-4. When the face is hit, highlight its material and call `onSelect('cube-face')`. app.js forwards that ID to the panel, reusing the card without copying its rendering code.
+examples.js includes short working examples for all three IDs. The optional answerLabel property customizes the result heading; existing edge examples keep the previous default. Kelly can replace these examples or expand their cards without changing the model callback.
 
 ## Verification
 
@@ -67,7 +68,7 @@ Dragging visibly changed the cube's orientation. A drag beginning on the selecta
 
 ### Edge selection
 
-Clicking the blue edge turned it gold and displayed the example. A pointer-capture conflict found in the first check was corrected, and direct selection was retested successfully.
+Clicking the blue edge turned it blue and displayed the example. A pointer-capture conflict found in the first check was corrected, and direct selection was retested successfully.
 
 ### Button
 
@@ -99,6 +100,22 @@ showExample('cube-edge');
 
 app.js connects them with `initScene(showExample)`. Example content is stored as `examples['cube-edge']` in examples.js. Unknown IDs log a warning and keep the current card unchanged.
 
-Agreed IDs: cube-edge, cube-face, cube-volume, sphere-volume-double, sphere-volume-triple. Only cube-edge is implemented now. Add the content and model support before using the other IDs.
+Agreed IDs: cube-edge, cube-face, cube-volume, sphere-volume-double, sphere-volume-triple. cube-edge, cube-face, and cube-volume are implemented. The sphere IDs are reserved for later.
 
 Coordinate this initial split with Kelly: commit it on 3d-interaction, open a pull request into main, then have Kelly update her branch from main before editing panel.js. No commit, push, or merge is performed by this refactor itself.
+
+## Cube selection verification
+
+The cube-selection changes were checked in the browser at 1200 × 900 and 390 × 844. Direct edge and top-face picking opened their matching cards. The Edge, Face, and Interior buttons updated the single active selection; keyboard Enter activated Face. Dragging across the top face rotated the cube without opening a card. The volume view displayed sample points throughout the transparent cube. Physical touchscreen and multi-touch behavior were not tested. JavaScript syntax checks and git diff --check passed.
+
+## Formula formatting and neutral/blue theme
+
+Formula strings use TeX, for example:
+
+```js
+math: String.raw`A = \int_0^1\int_0^1 1\,du\,dv = 1`
+```
+
+Use an array for multiple lines so bounds and derivatives remain readable on phones. math.js uses KaTeX with HTML for display and MathML for accessibility; see the [KaTeX API](https://katex.org/docs/api). Its files and fonts are stored locally, so no CDN is needed at runtime. Interface text uses system sans-serif fonts; mathematical symbols retain standard math fonts.
+
+All 15 example formula lines passed strict KaTeX rendering checks. The double integral was visually checked, and the triple integral fit at a 390-pixel browser viewport. The formulas are not screenshots.
