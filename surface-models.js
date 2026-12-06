@@ -57,7 +57,7 @@ export function createSurfaceModel(kind) {
     : [[0.25, 0.25], [0.25, 0.75], [0.75, 0.25], [0.75, 0.75]];
   for (const [u, v] of samples) {
     const p = point(u, v);
-    normalsGroup.add(new THREE.ArrowHelper(normal(p), p, 0.5, 0x2563eb, 0.12, 0.065));
+    normalsGroup.add(new THREE.ArrowHelper(normal(p), p, 0.5, 0x5d7599, 0.12, 0.065));
   }
   group.add(normalsGroup);
   if (!cylinder) {
@@ -75,8 +75,8 @@ export function createSurfaceModel(kind) {
     group.add(projection);
   }
   return { group, surface, normalsGroup, projection,
-    setSelected(selected) { surface.material.color.set(selected ? 0x2563eb : 0x94a3b8);
-      surface.material.opacity = selected ? 0.34 : 0.26; outline.color.set(selected ? 0x2563eb : 0x475569); },
+    setSelected(selected) { surface.material.color.set(selected ? 0x5d7599 : 0x94a3b8);
+      surface.material.opacity = selected ? 0.34 : 0.26; outline.color.set(selected ? 0x5d7599 : 0x475569); },
     setNormalsVisible(visible) { normalsGroup.visible = visible; },
     setProjectionVisible(visible) { projection.visible = visible; },
   };

@@ -60,7 +60,7 @@ export function createSpherePatch() {
       const point = spherePoint(phi, theta);
       const normal = point.clone().normalize();
       // A common scale factor preserves |F| = 3 times |n| = 1.
-      normalArrows.add(new THREE.ArrowHelper(normal, point, 0.32, 0x2563eb, 0.09, 0.055));
+      normalArrows.add(new THREE.ArrowHelper(normal, point, 0.32, 0x5d7599, 0.09, 0.055));
       fieldArrows.add(new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), point,
         0.96, 0x334155, 0.13, 0.07));
     }
@@ -69,9 +69,9 @@ export function createSpherePatch() {
   return {
     group, surface,
     setSelected(selected) {
-      surface.material.color.set(selected ? 0x2563eb : 0x94a3b8);
+      surface.material.color.set(selected ? 0x5d7599 : 0x94a3b8);
       surface.material.opacity = selected ? 0.34 : 0.24;
-      outlineMaterial.color.set(selected ? 0x2563eb : 0x475569);
+      outlineMaterial.color.set(selected ? 0x5d7599 : 0x475569);
     },
     setNormalsVisible(visible) { normalArrows.visible = visible; },
     setFieldVisible(visible) { fieldArrows.visible = visible; },

@@ -59,12 +59,12 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
   // One representative edge and the top face are selectable; other faces are ignored.
   const edge = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0),
-  ]), new THREE.LineBasicMaterial({ color: 0x225ce0, depthTest: false }));
+  ]), new THREE.LineBasicMaterial({ color: 0x5d7599, depthTest: false }));
   edge.renderOrder = 3;
   cubeGroup.add(edge);
   // A slim cylinder gives the edge a consistent visible thickness in WebGL.
   const edgeBar = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 12),
-    new THREE.MeshBasicMaterial({ color: 0x225ce0, depthTest: false }));
+    new THREE.MeshBasicMaterial({ color: 0x5d7599, depthTest: false }));
   edgeBar.rotation.z = -Math.PI / 2;
   edgeBar.position.set(0.5, 0, 0);
   edgeBar.renderOrder = 4;
@@ -72,7 +72,7 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
 
   // PlaneGeometry lies in the xy plane: this is precisely the top face z = 1.
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
-    new THREE.MeshBasicMaterial({ color: 0x225ce0, transparent: true, opacity: 0.09,
+    new THREE.MeshBasicMaterial({ color: 0x5d7599, transparent: true, opacity: 0.09,
       side: THREE.DoubleSide, depthWrite: false, polygonOffset: true,
       polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   face.position.set(0.5, 0.5, 1);
@@ -89,7 +89,7 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
   const interiorGeometry = new THREE.BufferGeometry();
   interiorGeometry.setAttribute('position', new THREE.Float32BufferAttribute(samples, 3));
   const interior = new THREE.Points(interiorGeometry,
-    new THREE.PointsMaterial({ color: 0x2563eb, size: 0.035 }));
+    new THREE.PointsMaterial({ color: 0x5d7599, size: 0.035 }));
   interior.visible = false;
   cubeGroup.add(interior);
 
@@ -109,7 +109,7 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
   [
     ['x', new THREE.Vector3(1, 0, 0), 0x475569, '#475569'],
     ['y', new THREE.Vector3(0, 1, 0), 0x64748b, '#64748b'],
-    ['z', new THREE.Vector3(0, 0, 1), 0x2563eb, '#2563eb'],
+    ['z', new THREE.Vector3(0, 0, 1), 0x5d7599, '#5d7599'],
   ].forEach(([name, direction, color, cssColor]) => {
     cubeGroup.add(new THREE.ArrowHelper(direction, new THREE.Vector3(), 1.36, color, 0.085, 0.045));
     addLabel(name, direction.clone().multiplyScalar(1.5), cssColor);
@@ -123,13 +123,13 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     const edgeSelected = exampleId === 'cube-edge';
     const faceSelected = exampleId === 'cube-face';
     const volumeSelected = exampleId === 'cube-volume';
-    cube.material.color.set(volumeSelected ? 0x2563eb : 0x94a3b8);
+    cube.material.color.set(volumeSelected ? 0x5d7599 : 0x94a3b8);
     cube.material.opacity = volumeSelected ? 0.08 : 0.045;
     outline.material.opacity = 0.35;
-    edge.material.color.set(edgeSelected ? 0x2563eb : 0x94a3b8);
+    edge.material.color.set(edgeSelected ? 0x5d7599 : 0x94a3b8);
     edgeBar.material.color.copy(edge.material.color);
     edgeBar.scale.set(edgeSelected ? 1.6 : 1, 1, edgeSelected ? 1.6 : 1);
-    face.material.color.set(faceSelected ? 0x2563eb : 0x225ce0);
+    face.material.color.set(faceSelected ? 0x5d7599 : 0x5d7599);
     face.material.opacity = faceSelected ? 0.62 : 0.025;
     interior.visible = volumeSelected;
     for (const [id, button] of Object.entries(buttons)) {
@@ -168,14 +168,14 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
       const field = new THREE.Vector3(-y, x, 0);
       const length = 0.27 * field.length();
       circleGroup.add(new THREE.ArrowHelper(field.clone().normalize(),
-        new THREE.Vector3(x, y, 0), length, 0x3b82f6, length * 0.28, length * 0.13));
+        new THREE.Vector3(x, y, 0), length, 0x8b96a8, length * 0.28, length * 0.13));
     }
   }
   // Arrowheads lie on the curve and point along r'(t) = (-sin t, cos t, 0).
   for (const angle of [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2]) {
     const tangent = new THREE.Vector3(-Math.sin(angle), Math.cos(angle), 0);
     const head = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.16, 12),
-      new THREE.MeshBasicMaterial({ color: 0x2563eb }));
+      new THREE.MeshBasicMaterial({ color: 0x5d7599 }));
     head.position.set(Math.cos(angle), Math.sin(angle), 0);
     head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
     circleGroup.add(head);
@@ -197,8 +197,8 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
 
   function selectCircle() {
     circleSelected = true;
-    circleLine.material.color.set(0x2563eb);
-    circleTube.material.color.set(0x2563eb);
+    circleLine.material.color.set(0x5d7599);
+    circleTube.material.color.set(0x5d7599);
     curveButton.setAttribute('aria-pressed', 'true');
     description.textContent = 'Selected: the unit circle, counterclockwise from +z.';
     container.dataset.exampleId = 'line-circle-work';
@@ -285,7 +285,7 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
       model.group.add(new THREE.ArrowHelper(direction, new THREE.Vector3(), length, 0x94a3b8, 0.08, 0.04));
       addLabel(name, direction.clone().multiplyScalar(length + 0.15), '#64748b', model.group);
     }
-    addLabel('C', new THREE.Vector3(1.12,0,0), '#2563eb', model.group);
+    addLabel('C', new THREE.Vector3(1.12,0,0), '#5d7599', model.group);
   }
   document.querySelector('#select-green').addEventListener('click', () => selectTheorem('green'));
   for (const mode of ['hemisphere','disk']) document.querySelector(`#stokes-${mode}`).addEventListener('click', () => {
