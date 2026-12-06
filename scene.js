@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createSpherePatch } from './sphere-patch.js';
 import { createSurfaceModel } from './surface-models.js';
+import { createTheoremModel } from './theorem-models.js';
 
 // Public interface: report the selected example ID without rendering its card.
 export function initScene(onSelect, { onModelChange = () => {} } = {}) {
@@ -22,6 +23,8 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
   const extraSurfaces = { cylinder: createSurfaceModel('cylinder'), graph: createSurfaceModel('graph') };
   for (const model of Object.values(extraSurfaces)) { model.group.visible = false; scene.add(model.group); }
   const extraSelected = { cylinder: false, graph: false };
+  const theoremModels = { green: createTheoremModel('green'), stokes: createTheoremModel('stokes') };
+  for (const model of Object.values(theoremModels)) { model.group.visible = false; scene.add(model.group); }
   let activeModel = 'cube';
   let cubeSelection = null;
   let circleSelected = false;
@@ -267,6 +270,30 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     projectionButton.setAttribute('aria-pressed', String(visible)); extraSurfaces.graph.setProjectionVisible(visible);
   });
 
+  function selectTheorem(id) {
+    const model = theoremModels[id]; model.setSelected(true);
+    const exampleId = id === 'green' ? 'green-unit-circle' : 'stokes-hemisphere-disk';
+    container.dataset.exampleId = exampleId;
+    description.textContent = id === 'green' ? 'Selected: counterclockwise boundary C and the unit disk D.'
+      : model.getMode() === 'hemisphere' ? 'Upper unit hemisphere: outward normals; boundary C is counterclockwise from +z.'
+      : 'Replacement disk: upward normals; the same counterclockwise boundary C.';
+    onSelect(exampleId);
+  }
+  for (const [id, model] of Object.entries(theoremModels)) {
+    for (const [name, direction] of circleAxes) {
+      const length = name === 'z' ? 1.7 : 1.6;
+      model.group.add(new THREE.ArrowHelper(direction, new THREE.Vector3(), length, 0x94a3b8, 0.08, 0.04));
+      addLabel(name, direction.clone().multiplyScalar(length + 0.15), '#64748b', model.group);
+    }
+    addLabel('C', new THREE.Vector3(1.12,0,0), '#2563eb', model.group);
+  }
+  document.querySelector('#select-green').addEventListener('click', () => selectTheorem('green'));
+  for (const mode of ['hemisphere','disk']) document.querySelector(`#stokes-${mode}`).addEventListener('click', () => {
+    theoremModels.stokes.setMode(mode);
+    for (const value of ['hemisphere','disk']) document.querySelector(`#stokes-${value}`).setAttribute('aria-pressed', String(value === mode));
+    selectTheorem('stokes');
+  });
+
   function showModel(modelId) {
     const models = {
       cube: { title: 'EXPLORE THE UNIT CUBE', domain: '[0, 1]³',
@@ -283,6 +310,12 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
       graph: { title: 'EXPLORE A GRAPH SURFACE', domain: 'z = f(x, y)',
         hint: 'Drag to rotate · Click the surface above D', label: 'Interactive graph surface with xy projection',
         target: [0, 0, 0.6], camera: [4.5, -5.5, 4.5], prompt: 'D = [−1, 1] × [−1, 1]; blue unit normals point upward.' },
+      green: { title: 'GREEN’S THEOREM', domain: 'Unit circle + disk',
+        hint: 'Drag to rotate · Select C and D', label: 'Green theorem boundary and region',
+        target: [0,0,0], camera: [1.7,-2.1,3.8], prompt: '' },
+      stokes: { title: 'STOKES’ THEOREM', domain: 'R = 1',
+        hint: 'Drag to rotate · Switch the spanning surface', label: 'Stokes theorem hemisphere and disk',
+        target: [0,0,0.35], camera: [2.5,-3.1,2.5], prompt: '' },
       sphere: { title: 'EXPLORE THE SPHERE PATCH', domain: 'R = 2',
         hint: 'Drag to rotate · Click the curved surface', label: 'Interactive first-octant sphere surface',
         target: [0.65, 0.65, 0.85], camera: [4.6, 5.8, 4.6],
@@ -295,12 +328,13 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     circleGroup.visible = modelId === 'circle';
     spherePatch.group.visible = modelId === 'sphere';
     for (const [id, extra] of Object.entries(extraSurfaces)) extra.group.visible = id === modelId;
-    for (const id of ['cube', 'circle', 'sphere', 'cylinder', 'graph']) {
+    for (const [id, model] of Object.entries(theoremModels)) model.group.visible = id === modelId;
+    for (const id of ['cube', 'circle', 'sphere', 'cylinder', 'graph', 'green', 'stokes']) {
       document.querySelector(`#${id}-controls`).hidden = id !== modelId;
     }
     document.querySelector('#circle-legend').hidden = modelId !== 'circle';
     document.querySelector('#sphere-legend').hidden = modelId !== 'sphere';
-    for (const id of ['cylinder', 'graph']) document.querySelector(`#${id}-legend`).hidden = modelId !== id;
+    for (const id of ['cylinder', 'graph', 'green', 'stokes']) document.querySelector(`#${id}-legend`).hidden = modelId !== id;
     document.querySelector('#model-title').textContent = model.title;
     document.querySelector('#model-domain').textContent = model.domain;
     document.querySelector('#scene-hint').textContent = model.hint;
@@ -309,7 +343,8 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     camera.position.set(...model.camera);
     controls.update();
     onModelChange(modelId);
-    if (modelId === 'cube' && cubeSelection) selectExample(cubeSelection);
+    if (theoremModels[modelId]) selectTheorem(modelId);
+    else if (modelId === 'cube' && cubeSelection) selectExample(cubeSelection);
     else if (modelId === 'circle' && circleSelected) selectCircle();
     else if (modelId === 'sphere' && sphereSelected) selectSphere();
     else if (extraSelected[modelId]) selectSurface(modelId);
@@ -349,6 +384,10 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
       if (raycaster.intersectObject(circleLine).length) selectCircle();
       return;
     }
+    if (theoremModels[activeModel]) {
+      if (raycaster.intersectObjects(theoremModels[activeModel].pickables()).length) selectTheorem(activeModel);
+      return;
+    }
     if (extraSurfaces[activeModel]) {
       if (raycaster.intersectObject(extraSurfaces[activeModel].surface).length) selectSurface(activeModel);
       return;
@@ -377,7 +416,7 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
   }).observe(container);
   document.querySelector('#loading').remove();
   for (const button of [...Object.values(buttons), curveButton, surfaceButton, normalButton, fieldButton]) button.disabled = false;
-  document.querySelectorAll('#cylinder-controls button, #graph-controls button').forEach(button => { button.disabled = false; });
+  document.querySelectorAll('#cylinder-controls button, #graph-controls button, #green-controls button, #stokes-controls button').forEach(button => { button.disabled = false; });
   function setActive(active) {
     controls.enabled = active;
     if (!active) { gesture = null; activePointers.clear(); }

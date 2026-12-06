@@ -1,6 +1,7 @@
 import { initScene } from './scene.js';
 import { showExample } from './panel.js';
 import { renderMath } from './math.js';
+import { showTheorem } from './theorem-panel.js';
 import { graphDefinition } from './surface-models.js';
 
 // Existing cube math/cards remain owned by the panel module.
@@ -8,6 +9,13 @@ document.querySelector('.empty-formula').replaceChildren(renderMath(String.raw`L
 let viewer;
 
 function updatePanels(modelId) {
+  document.querySelector('#theorem-panel').hidden = !['green', 'stokes'].includes(modelId);
+  document.querySelector('#circle-modes').hidden = !['circle','green'].includes(modelId);
+  document.querySelector('#sphere-modes').hidden = !['sphere','stokes'].includes(modelId);
+  for (const link of document.querySelectorAll('.shape-modes a')) {
+    if (link.dataset.model === modelId) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
   document.querySelector('#card').hidden = modelId !== 'cube';
   document.querySelector('#circle-panel').hidden = modelId !== 'circle';
   document.querySelector('#sphere-panel').hidden = modelId !== 'sphere';
@@ -15,7 +23,8 @@ function updatePanels(modelId) {
 }
 function selectExample(exampleId) {
   document.dispatchEvent(new CustomEvent('integral-example-selected', { detail: { exampleId } }));
-  if (['surface-cylinder', 'surface-graph'].includes(exampleId)) {
+  if (['green-unit-circle','stokes-hemisphere-disk'].includes(exampleId)) showTheorem(exampleId);
+  else if (['surface-cylinder', 'surface-graph'].includes(exampleId)) {
     const id = exampleId.slice('surface-'.length);
     document.querySelector(`#${id}-panel-status`).textContent = id === 'cylinder' ? 'Cylinder side selected.' : 'Graph surface selected.';
   }
@@ -30,7 +39,7 @@ function selectExample(exampleId) {
 // Hash routes work on a plain static server, including reload, Back, and direct links.
 function showRoute() {
   const route = location.hash.replace(/^#/, '') || '/';
-  const modelId = ({ '/cube': 'cube', '/circle': 'circle', '/sphere': 'sphere', '/cylinder': 'cylinder', '/graph': 'graph' })[route] || null;
+  const modelId = ({ '/cube': 'cube', '/circle': 'circle', '/sphere': 'sphere', '/cylinder': 'cylinder', '/graph': 'graph', '/circle/green': 'green', '/sphere/stokes': 'stokes' })[route] || null;
   const isHome = !modelId;
   document.querySelector('#home-view').hidden = !isHome;
   document.querySelector('#shape-view').hidden = isHome;
@@ -49,7 +58,7 @@ function showRoute() {
     else window.scrollTo({ top: 0, behavior: 'instant' });
     return;
   }
-  const title = { cube: 'Cube', circle: 'Unit circle', sphere: 'Sphere patch', cylinder: 'Cylinder', graph: 'Graph surface' }[modelId];
+  const title = { cube: 'Cube', circle: 'Unit circle', sphere: 'Sphere patch', cylinder: 'Cylinder', graph: 'Graph surface', green: 'Circle · Green’s Theorem', stokes: 'Sphere · Stokes’ Theorem' }[modelId];
   document.title = `${title} · Integral Explorer`;
   document.querySelector('#shape-title').textContent = title;
   document.querySelector('#shape-breadcrumb').textContent = title.toUpperCase();
@@ -58,6 +67,8 @@ function showRoute() {
     circle: 'Explore the curve, its direction, and the vector field.',
     cylinder: 'An open cylinder: x² + y² = 1, with 0 ≤ z ≤ 2.',
     graph: `An illustrative graph above D: ${graphDefinition.formula}.`,
+    green: 'A counterclockwise boundary and the scalar curl over its enclosed region.',
+    stokes: 'Replace the upper unit hemisphere with a disk. Keep the same oriented boundary.',
     sphere: 'First octant of a radius-2 sphere: x, y, z ≥ 0.',
   }[modelId];
   if (!viewer) viewer = initScene(selectExample, { onModelChange: updatePanels });

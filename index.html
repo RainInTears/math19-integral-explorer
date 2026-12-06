@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Integral Explorer · Math 19</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=surface-models-1">
+  <link rel="stylesheet" href="style.css?v=green-stokes-1">
   <script type="importmap">
     {"imports": {"three": "./vendor/three.module.js", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"}}
   </script>
@@ -92,6 +92,12 @@
         <h1 id="shape-title" tabindex="-1">Cube</h1>
         <p id="shape-summary">Explore an edge, a face, and the interior.</p>
       </div>
+    <nav id="circle-modes" class="shape-modes" aria-label="Circle examples" hidden>
+      <a href="#/circle" data-model="circle">Line integral</a><a href="#/circle/green" data-model="green">Green’s Theorem</a>
+    </nav>
+    <nav id="sphere-modes" class="shape-modes" aria-label="Sphere examples" hidden>
+      <a href="#/sphere" data-model="sphere">First-octant surface · R = 2</a><a href="#/sphere/stokes" data-model="stokes">Stokes · Unit hemisphere</a>
+    </nav>
     <div class="workspace">
       <section class="explorer" aria-label="Interactive unit cube">
         <div class="scene-heading"><span id="model-title">EXPLORE THE UNIT CUBE</span><span id="model-domain" class="domain">[0, 1]³</span></div>
@@ -127,6 +133,21 @@
             <p><span class="path-swatch" aria-hidden="true"></span>Blue: upward normals (unit length)</p>
             <p>D: the xy projection, −1 ≤ x, y ≤ 1. Dashed lines connect the boundaries.</p>
           </div>
+          <div id="green-controls" class="scene-controls" hidden>
+            <button id="select-green" type="button" disabled>Select boundary + region</button>
+          </div>
+          <div id="stokes-controls" class="scene-controls" role="group" aria-label="Choose a Stokes spanning surface" hidden>
+            <button id="stokes-hemisphere" type="button" disabled aria-pressed="true">Hemisphere</button>
+            <button id="stokes-disk" type="button" disabled aria-pressed="false">Disk</button>
+          </div>
+          <div id="green-legend" class="direction-legend" hidden>
+            <p>Blue: boundary C and enclosed disk D. Boundary arrows are counterclockwise from +z.</p>
+            <p>Gray arrows: F = (−y/2, x/2). Scalar curl = 1.</p>
+          </div>
+          <div id="stokes-legend" class="direction-legend" hidden>
+            <p>Boundary arrows: counterclockwise from +z. Blue surface arrows: unit normals.</p>
+            <p>The disk replaces the hemisphere; it does not close a solid here.</p>
+          </div>
           <div id="sphere-controls" class="scene-controls sphere-controls" hidden>
             <button id="select-sphere" type="button" disabled aria-pressed="false">Select curved surface</button>
             <div class="direction-controls" role="group" aria-label="Show directions">
@@ -148,6 +169,7 @@
       <aside data-content-slot="cube-panel" id="card" aria-live="polite" aria-atomic="true">
         <p class="eyebrow">ONE SHAPE, THREE INTEGRALS</p><h2>From a line<br><em>to a volume.</em></h2><p>Measure the edge, top face, or interior of a unit cube.</p><div class="empty-formula"><span>L</span> = ∫<sub>C</sub> 1 <span>ds</span></div><div class="card-prompt"><span class="prompt-mark" aria-hidden="true">C</span><p>Choose a part of the cube to follow its calculation, one step at a time.</p></div><p class="quiet">Use the buttons below the cube for easier selection.</p>
       </aside>
+      <aside id="theorem-panel" data-content-slot="green-stokes-panel" aria-label="Green or Stokes worked example" hidden></aside>
       <aside id="circle-panel" data-content-slot="circle-panel" hidden>
         <p class="eyebrow">EXAMPLES & TOPICS</p>
         <h2>Follow the calculation.</h2>
@@ -175,7 +197,7 @@
     <footer><span>MATH 19 / INTERACTIVE REVIEW</span><span>Integral Explorer</span></footer>
   </main>
   <script type="module">
-    import('./app.js?v=surface-models-1').catch(error => {
+    import('./app.js?v=green-stokes-1').catch(error => {
       const loading = document.querySelector('#loading');
       if (loading) loading.textContent = 'The 3D view could not load. Open this page through the local preview server and use a browser with WebGL enabled.';
       console.error(error);
