@@ -1,6 +1,7 @@
 import { initScene } from './scene.js';
 import { showExample } from './panel.js';
 import { renderMath } from './math.js';
+import { graphDefinition } from './surface-models.js';
 
 // Existing cube math/cards remain owned by the panel module.
 document.querySelector('.empty-formula').replaceChildren(renderMath(String.raw`L = \int_C 1\,ds`));
@@ -10,10 +11,15 @@ function updatePanels(modelId) {
   document.querySelector('#card').hidden = modelId !== 'cube';
   document.querySelector('#circle-panel').hidden = modelId !== 'circle';
   document.querySelector('#sphere-panel').hidden = modelId !== 'sphere';
+  for (const id of ['cylinder', 'graph']) document.querySelector(`#${id}-panel`).hidden = modelId !== id;
 }
 function selectExample(exampleId) {
   document.dispatchEvent(new CustomEvent('integral-example-selected', { detail: { exampleId } }));
-  if (exampleId.startsWith('cube-')) showExample(exampleId);
+  if (['surface-cylinder', 'surface-graph'].includes(exampleId)) {
+    const id = exampleId.slice('surface-'.length);
+    document.querySelector(`#${id}-panel-status`).textContent = id === 'cylinder' ? 'Cylinder side selected.' : 'Graph surface selected.';
+  }
+  else if (exampleId.startsWith('cube-')) showExample(exampleId);
   else if (exampleId === 'line-circle-work') {
     document.querySelector('#circle-panel-status').textContent = 'Circular path selected.';
   } else if (exampleId === 'surface-sphere-flux') {
@@ -24,7 +30,7 @@ function selectExample(exampleId) {
 // Hash routes work on a plain static server, including reload, Back, and direct links.
 function showRoute() {
   const route = location.hash.replace(/^#/, '') || '/';
-  const modelId = ({ '/cube': 'cube', '/circle': 'circle', '/sphere': 'sphere' })[route] || null;
+  const modelId = ({ '/cube': 'cube', '/circle': 'circle', '/sphere': 'sphere', '/cylinder': 'cylinder', '/graph': 'graph' })[route] || null;
   const isHome = !modelId;
   document.querySelector('#home-view').hidden = !isHome;
   document.querySelector('#shape-view').hidden = isHome;
@@ -43,13 +49,15 @@ function showRoute() {
     else window.scrollTo({ top: 0, behavior: 'instant' });
     return;
   }
-  const title = { cube: 'Cube', circle: 'Unit circle', sphere: 'Sphere patch' }[modelId];
+  const title = { cube: 'Cube', circle: 'Unit circle', sphere: 'Sphere patch', cylinder: 'Cylinder', graph: 'Graph surface' }[modelId];
   document.title = `${title} · Integral Explorer`;
   document.querySelector('#shape-title').textContent = title;
   document.querySelector('#shape-breadcrumb').textContent = title.toUpperCase();
   document.querySelector('#shape-summary').textContent = {
     cube: 'Explore an edge, a face, and the interior.',
     circle: 'Explore the curve, its direction, and the vector field.',
+    cylinder: 'An open cylinder: x² + y² = 1, with 0 ≤ z ≤ 2.',
+    graph: `An illustrative graph above D: ${graphDefinition.formula}.`,
     sphere: 'First octant of a radius-2 sphere: x, y, z ≥ 0.',
   }[modelId];
   if (!viewer) viewer = initScene(selectExample, { onModelChange: updatePanels });

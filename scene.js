@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createSpherePatch } from './sphere-patch.js';
+import { createSurfaceModel } from './surface-models.js';
 
 // Public interface: report the selected example ID without rendering its card.
 export function initScene(onSelect, { onModelChange = () => {} } = {}) {
@@ -18,6 +19,9 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
   const spherePatch = createSpherePatch();
   spherePatch.group.visible = false;
   scene.add(cubeGroup, circleGroup, spherePatch.group);
+  const extraSurfaces = { cylinder: createSurfaceModel('cylinder'), graph: createSurfaceModel('graph') };
+  for (const model of Object.values(extraSurfaces)) { model.group.visible = false; scene.add(model.group); }
+  const extraSelected = { cylinder: false, graph: false };
   let activeModel = 'cube';
   let cubeSelection = null;
   let circleSelected = false;
@@ -228,6 +232,41 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     spherePatch.setFieldVisible(visible);
   });
 
+  function selectSurface(id) {
+    extraSelected[id] = true;
+    extraSurfaces[id].setSelected(true);
+    document.querySelector(`#select-${id}`).setAttribute('aria-pressed', 'true');
+    description.textContent = id === 'cylinder' ? 'Selected: the cylinder side only. The ends are open.'
+      : 'Selected: the graph surface above D. D is its projection, not another surface to select.';
+    container.dataset.exampleId = `surface-${id}`;
+    onSelect(`surface-${id}`);
+  }
+  for (const [id, model] of Object.entries(extraSurfaces)) {
+    document.querySelector(`#select-${id}`).addEventListener('click', () => selectSurface(id));
+    const toggle = document.querySelector(`#toggle-${id}-normals`);
+    toggle.addEventListener('click', () => {
+      const visible = toggle.getAttribute('aria-pressed') !== 'true';
+      toggle.setAttribute('aria-pressed', String(visible)); model.setNormalsVisible(visible);
+    });
+    const origin = new THREE.Vector3();
+    for (const [name, direction] of circleAxes) {
+      const length = name === 'z' ? 2.65 : 1.8;
+      model.group.add(new THREE.ArrowHelper(direction, origin, length, 0x94a3b8, 0.1, 0.05));
+      if (id === 'graph' && name !== 'z') {
+        model.group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+          direction.clone().multiplyScalar(-1.5), origin,
+        ]), new THREE.LineBasicMaterial({ color: 0xb5bbc4 })));
+      }
+      addLabel(name, origin.clone().addScaledVector(direction, length + 0.15), '#475569', model.group).scale.multiplyScalar(1.4);
+    }
+  }
+  addLabel('D', new THREE.Vector3(0.4, 0.3, 0.03), '#475569', extraSurfaces.graph.projection).scale.multiplyScalar(1.5);
+  const projectionButton = document.querySelector('#toggle-graph-projection');
+  projectionButton.addEventListener('click', () => {
+    const visible = projectionButton.getAttribute('aria-pressed') !== 'true';
+    projectionButton.setAttribute('aria-pressed', String(visible)); extraSurfaces.graph.setProjectionVisible(visible);
+  });
+
   function showModel(modelId) {
     const models = {
       cube: { title: 'EXPLORE THE UNIT CUBE', domain: '[0, 1]³',
@@ -238,6 +277,12 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
         hint: 'Drag to rotate · Click the circular path', label: 'Interactive unit circle',
         target: [0, 0, 0], camera: [2, -2.4, 4.4],
         prompt: 'Follow the arrows counterclockwise, viewed from +z.' },
+      cylinder: { title: 'EXPLORE THE CYLINDER', domain: 'R = 1 · 0 ≤ z ≤ 2',
+        hint: 'Drag to rotate · Click the curved side', label: 'Interactive open cylinder side',
+        target: [0, 0, 1], camera: [4.2, -5.2, 3.7], prompt: 'Curved side only; outward normals point away from the z-axis.' },
+      graph: { title: 'EXPLORE A GRAPH SURFACE', domain: 'z = f(x, y)',
+        hint: 'Drag to rotate · Click the surface above D', label: 'Interactive graph surface with xy projection',
+        target: [0, 0, 0.6], camera: [4.5, -5.5, 4.5], prompt: 'D = [−1, 1] × [−1, 1]; blue unit normals point upward.' },
       sphere: { title: 'EXPLORE THE SPHERE PATCH', domain: 'R = 2',
         hint: 'Drag to rotate · Click the curved surface', label: 'Interactive first-octant sphere surface',
         target: [0.65, 0.65, 0.85], camera: [4.6, 5.8, 4.6],
@@ -249,11 +294,13 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     cubeGroup.visible = modelId === 'cube';
     circleGroup.visible = modelId === 'circle';
     spherePatch.group.visible = modelId === 'sphere';
-    for (const id of ['cube', 'circle', 'sphere']) {
+    for (const [id, extra] of Object.entries(extraSurfaces)) extra.group.visible = id === modelId;
+    for (const id of ['cube', 'circle', 'sphere', 'cylinder', 'graph']) {
       document.querySelector(`#${id}-controls`).hidden = id !== modelId;
     }
     document.querySelector('#circle-legend').hidden = modelId !== 'circle';
     document.querySelector('#sphere-legend').hidden = modelId !== 'sphere';
+    for (const id of ['cylinder', 'graph']) document.querySelector(`#${id}-legend`).hidden = modelId !== id;
     document.querySelector('#model-title').textContent = model.title;
     document.querySelector('#model-domain').textContent = model.domain;
     document.querySelector('#scene-hint').textContent = model.hint;
@@ -265,6 +312,7 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     if (modelId === 'cube' && cubeSelection) selectExample(cubeSelection);
     else if (modelId === 'circle' && circleSelected) selectCircle();
     else if (modelId === 'sphere' && sphereSelected) selectSphere();
+    else if (extraSelected[modelId]) selectSurface(modelId);
     else {
       delete container.dataset.exampleId;
       description.textContent = model.prompt;
@@ -301,6 +349,10 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
       if (raycaster.intersectObject(circleLine).length) selectCircle();
       return;
     }
+    if (extraSurfaces[activeModel]) {
+      if (raycaster.intersectObject(extraSurfaces[activeModel].surface).length) selectSurface(activeModel);
+      return;
+    }
     if (activeModel === 'sphere') {
       if (raycaster.intersectObject(spherePatch.surface).length) selectSphere();
       return;
@@ -325,6 +377,7 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
   }).observe(container);
   document.querySelector('#loading').remove();
   for (const button of [...Object.values(buttons), curveButton, surfaceButton, normalButton, fieldButton]) button.disabled = false;
+  document.querySelectorAll('#cylinder-controls button, #graph-controls button').forEach(button => { button.disabled = false; });
   function setActive(active) {
     controls.enabled = active;
     if (!active) { gesture = null; activePointers.clear(); }

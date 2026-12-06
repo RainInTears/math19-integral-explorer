@@ -47,6 +47,7 @@ Save, refresh the browser, and select the relevant part again. Formulas now use 
 - app.js: connects model selections to the solution panel.
 - scene.js: model switching, labels, rotation, picking, and highlighting (3d-interaction).
 - sphere-patch.js: the radius-2 first-octant curved surface, grid, normals, and field arrows.
+- surface-models.js: cylinder and graph geometry; editable graph function and its derivatives.
 - panel.js: looks up an example ID and renders its card (example-panel).
 - math.js: renders TeX formulas with local KaTeX, including accessible MathML.
 - vendor/: pinned Three.js 0.180.0 and KaTeX 0.16.22 with their original licenses and local math fonts.
@@ -141,6 +142,8 @@ The site now opens on a shape-selection home page. Click a shape card to enter i
 - `#/cube`: cube model and existing cube cards.
 - `#/circle`: unit circle and its reserved card area.
 - `#/sphere`: first-octant sphere surface and its reserved card area.
+- `#/cylinder`: open cylinder side and its reserved card area.
+- `#/graph`: function graph, xy projection D, and its reserved card area.
 - `#/topics`: home scrolled to the examples/topics area.
 
 Kelly owns the contents of these stable mounts:
@@ -167,3 +170,24 @@ Drag to rotate. Click the curved surface or use **Select curved surface** to hig
 Selection reports `surface-sphere-flux` through the existing `onSelect` callback and the document’s `integral-example-selected` event (`event.detail.exampleId`). `#scene` also receives `data-example-id="surface-sphere-flux"`. Kelly can listen for that ID and render her material into `#sphere-panel`; the current panel only confirms selection. No sphere solution has been added to panel.js or examples.js.
 
 Sphere verification: browser checks covered direct surface picking, selection button, keyboard activation, rotation without accidental selection, independent arrow switches, direct-route reload, home navigation, and existing Cube/Circle selections. Desktop 1200 × 900 and narrow 390 × 844 layouts were inspected; the narrow layout had no horizontal overflow. Numeric geometry checks confirmed all 1,681 vertices lie on the radius-2 first-octant sphere, all 3,160 triangles face outward, normal arrows point radially outward, field arrows point along +z, and no caps are present. Physical phone touch and multi-touch were not tested.
+
+
+## Cylinder and graph surfaces
+
+These complete the three surface types in the supplied Surface Parametrizations reference: graph, cylinder, and sphere. The cylinder dimensions and graph function are illustrative choices; the reference does not specify a particular graph function or finite cylinder height.
+
+- **Cylinder** (`#/cylinder`): x² + y² = 1, 0 ≤ z ≤ 2. Only the curved side is present; both ends are open. Blue unit normals point radially outward. Click the side or use **Select curved side**; **Outward normals** toggles the arrows.
+- **Graph surface** (`#/graph`): z = 1 + 0.3 sin(1.5x) cos(1.2y) + 0.15x, over D = [−1,1] × [−1,1]. Blue unit normals follow (−fx,−fy,1), normalized to length 1. The gray region D lies in the xy plane; dashed boundary drops connect it to the graph. Only the graph is selectable. Use **Upward normals** and **Projection D** to toggle the two displays separately.
+
+Both models support drag rotation without selecting on a drag. They retain their selection when switching between shape pages. They use the same document event as the existing models:
+
+| Route | Example ID | Kelly’s card mount |
+| --- | --- | --- |
+| `#/cylinder` | `surface-cylinder` | `#cylinder-panel`, data-content-slot="cylinder-panel" |
+| `#/graph` | `surface-graph` | `#graph-panel`, data-content-slot="graph-panel" |
+
+The event is `integral-example-selected`, with the ID in `event.detail.exampleId`. These panels currently show selection status only. panel.js and examples.js remain unchanged; worked solutions belong to the content team.
+
+To change the sample graph, edit `graphDefinition` near the top of **surface-models.js**. Update `formula` (the displayed text), `f` (the height), `fx`, and `fy` (its partial derivatives) together. Keep the height above the xy plane if you want the current separated-projection illustration. `min` and `max` set the square domain, but the domain labels in scene.js and index.html must also be updated if those bounds change. The home-card drawings are static SVG illustrations; update those in index.html if the new shape differs substantially. Cylinder radius and height are in `cylinderDefinition`; update the corresponding page/scene labels if changing them.
+
+Verification: direct picking, buttons, keyboard activation, rotation without selection, normal toggles, and the graph projection toggle were checked in the browser. The graph home entry, direct routes, and reload were checked. Desktop 1200 × 1000 and narrow 390 × 844 layouts were inspected; the narrow graph page had no horizontal overflow. Numerical checks validated both meshes (2,401 vertices each), triangle orientation, graph partial derivatives, unit normals, selection color, and visibility controls. A vertical ray through the cylinder axis confirmed no end caps. Physical phone touch and multi-touch remain untested.

@@ -175,3 +175,7 @@ footer { padding-top: 20px; margin-top: 28px; border-top: 1px solid var(--line);
 .direction-legend p { font-size: .875rem; color: var(--muted); line-height: 1.6; margin: 6px 0; }
 .normal-field-swatch { display: inline-block; width: 20px; height: 3px; margin: 0 8px 3px 0; background: #334155; }
 #sphere-panel .panel-selection { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 28px; color: var(--ink); }
+
+#cylinder-panel .panel-selection, #graph-panel .panel-selection {
+  border-top: 1px solid var(--line); padding-top: 22px; margin-top: 28px; color: var(--ink);
+}
