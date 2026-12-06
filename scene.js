@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createSpherePatch } from './sphere-patch.js';
 
 // Public interface: report the selected example ID without rendering its card.
 export function initScene(onSelect, { onModelChange = () => {} } = {}) {
@@ -14,10 +15,14 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
   const cubeGroup = new THREE.Group();
   const circleGroup = new THREE.Group();
   circleGroup.visible = false;
-  scene.add(cubeGroup, circleGroup);
+  const spherePatch = createSpherePatch();
+  spherePatch.group.visible = false;
+  scene.add(cubeGroup, circleGroup, spherePatch.group);
   let activeModel = 'cube';
   let cubeSelection = null;
   let circleSelected = false;
+  let sphereSelected = false;
+  const surfaceButton = document.querySelector('#select-sphere');
   const curveButton = document.querySelector('#select-circle');
   // Math convention: z points up. The cube really occupies [0, 1] in each axis.
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
@@ -92,6 +97,7 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     }));
     sprite.position.copy(position); sprite.scale.set(0.8, 0.2, 1); sprite.renderOrder = 5;
     parent.add(sprite);
+    return sprite;
   }
   [
     ['x', new THREE.Vector3(1, 0, 0), 0x475569, '#475569'],
@@ -193,31 +199,75 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
   }
   curveButton.addEventListener('click', selectCircle);
 
+  // Sphere axes and ticks identify the positive coordinate octant.
+  for (const [name, direction] of circleAxes) {
+    spherePatch.group.add(new THREE.ArrowHelper(direction, new THREE.Vector3(), 2.65, 0x94a3b8, 0.1, 0.055));
+    addLabel(name, direction.clone().multiplyScalar(2.85), '#475569', spherePatch.group).scale.multiplyScalar(1.5);
+    const offset = name === 'z' ? new THREE.Vector3(0.15, 0, 0) : new THREE.Vector3(0, 0, -0.12);
+    addLabel('2', direction.clone().multiplyScalar(2).add(offset), '#64748b', spherePatch.group).scale.multiplyScalar(1.4);
+  }
+  function selectSphere() {
+    sphereSelected = true;
+    spherePatch.setSelected(true);
+    surfaceButton.setAttribute('aria-pressed', 'true');
+    description.textContent = 'Selected: the curved sphere surface in the first octant.';
+    container.dataset.exampleId = 'surface-sphere-flux';
+    onSelect('surface-sphere-flux');
+  }
+  surfaceButton.addEventListener('click', selectSphere);
+  const normalButton = document.querySelector('#toggle-sphere-normals');
+  const fieldButton = document.querySelector('#toggle-sphere-field');
+  normalButton.addEventListener('click', () => {
+    const visible = normalButton.getAttribute('aria-pressed') !== 'true';
+    normalButton.setAttribute('aria-pressed', String(visible));
+    spherePatch.setNormalsVisible(visible);
+  });
+  fieldButton.addEventListener('click', () => {
+    const visible = fieldButton.getAttribute('aria-pressed') !== 'true';
+    fieldButton.setAttribute('aria-pressed', String(visible));
+    spherePatch.setFieldVisible(visible);
+  });
+
   function showModel(modelId) {
+    const models = {
+      cube: { title: 'EXPLORE THE UNIT CUBE', domain: '[0, 1]³',
+        hint: 'Drag to rotate · Click the edge or top face', label: 'Interactive unit cube',
+        target: [0.5, 0.5, 0.5], camera: [2.25, -2.5, 2.1],
+        prompt: 'Choose an edge, the top face, or the interior.' },
+      circle: { title: 'EXPLORE THE UNIT CIRCLE', domain: 'x² + y² = 1',
+        hint: 'Drag to rotate · Click the circular path', label: 'Interactive unit circle',
+        target: [0, 0, 0], camera: [2, -2.4, 4.4],
+        prompt: 'Follow the arrows counterclockwise, viewed from +z.' },
+      sphere: { title: 'EXPLORE THE SPHERE PATCH', domain: 'R = 2',
+        hint: 'Drag to rotate · Click the curved surface', label: 'Interactive first-octant sphere surface',
+        target: [0.65, 0.65, 0.85], camera: [4.6, 5.8, 4.6],
+        prompt: 'Curved surface only: x, y, z ≥ 0.' },
+    };
+    const model = models[modelId];
+    if (!model) throw new Error(`Unknown model: ${modelId}`);
     activeModel = modelId;
-    const isCube = modelId === 'cube';
-    cubeGroup.visible = isCube;
-    circleGroup.visible = !isCube;
-    document.querySelector('#cube-controls').hidden = !isCube;
-    document.querySelector('#circle-controls').hidden = isCube;
-    document.querySelector('#circle-legend').hidden = isCube;
-    document.querySelector('#model-title').textContent = isCube ? 'EXPLORE THE UNIT CUBE' : 'EXPLORE THE UNIT CIRCLE';
-    document.querySelector('#model-domain').textContent = isCube ? '[0, 1]³' : 'x² + y² = 1';
-    document.querySelector('#scene-hint').textContent = isCube
-      ? 'Drag to rotate · Click the edge or top face'
-      : 'Drag to rotate · Click the circular path';
-    document.querySelector('.explorer').setAttribute('aria-label', isCube ? 'Interactive unit cube' : 'Interactive unit circle');
-    controls.target.set(isCube ? 0.5 : 0, isCube ? 0.5 : 0, isCube ? 0.5 : 0);
-    camera.position.set(isCube ? 2.25 : 2, isCube ? -2.5 : -2.4, isCube ? 2.1 : 4.4);
+    cubeGroup.visible = modelId === 'cube';
+    circleGroup.visible = modelId === 'circle';
+    spherePatch.group.visible = modelId === 'sphere';
+    for (const id of ['cube', 'circle', 'sphere']) {
+      document.querySelector(`#${id}-controls`).hidden = id !== modelId;
+    }
+    document.querySelector('#circle-legend').hidden = modelId !== 'circle';
+    document.querySelector('#sphere-legend').hidden = modelId !== 'sphere';
+    document.querySelector('#model-title').textContent = model.title;
+    document.querySelector('#model-domain').textContent = model.domain;
+    document.querySelector('#scene-hint').textContent = model.hint;
+    document.querySelector('.explorer').setAttribute('aria-label', model.label);
+    controls.target.set(...model.target);
+    camera.position.set(...model.camera);
     controls.update();
     onModelChange(modelId);
-    if (isCube && cubeSelection) selectExample(cubeSelection);
-    else if (!isCube && circleSelected) selectCircle();
+    if (modelId === 'cube' && cubeSelection) selectExample(cubeSelection);
+    else if (modelId === 'circle' && circleSelected) selectCircle();
+    else if (modelId === 'sphere' && sphereSelected) selectSphere();
     else {
       delete container.dataset.exampleId;
-      description.textContent = isCube
-        ? 'Choose an edge, the top face, or the interior.'
-        : 'Follow the arrows counterclockwise, viewed from +z.';
+      description.textContent = model.prompt;
     }
   }
 
@@ -251,6 +301,10 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
       if (raycaster.intersectObject(circleLine).length) selectCircle();
       return;
     }
+    if (activeModel === 'sphere') {
+      if (raycaster.intersectObject(spherePatch.surface).length) selectSphere();
+      return;
+    }
     // Test the edge first, then the supported face. Interior selection uses its button.
     if (raycaster.intersectObject(edge).length) selectExample('cube-edge');
     else if (raycaster.intersectObject(face).length) selectExample('cube-face');
@@ -270,7 +324,7 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     camera.updateProjectionMatrix();
   }).observe(container);
   document.querySelector('#loading').remove();
-  for (const button of [...Object.values(buttons), curveButton]) button.disabled = false;
+  for (const button of [...Object.values(buttons), curveButton, surfaceButton, normalButton, fieldButton]) button.disabled = false;
   function setActive(active) {
     controls.enabled = active;
     if (!active) { gesture = null; activePointers.clear(); }

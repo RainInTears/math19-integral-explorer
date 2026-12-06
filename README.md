@@ -45,7 +45,8 @@ Save, refresh the browser, and select the relevant part again. Formulas now use 
 - style.css: colors, spacing, and phone layout.
 - examples.js: editable math content.
 - app.js: connects model selections to the solution panel.
-- scene.js: the cube, labels, rotation, picking, and highlighting (3d-interaction).
+- scene.js: model switching, labels, rotation, picking, and highlighting (3d-interaction).
+- sphere-patch.js: the radius-2 first-octant curved surface, grid, normals, and field arrows.
 - panel.js: looks up an example ID and renders its card (example-panel).
 - math.js: renders TeX formulas with local KaTeX, including accessible MathML.
 - vendor/: pinned Three.js 0.180.0 and KaTeX 0.16.22 with their original licenses and local math fonts.
@@ -139,6 +140,7 @@ The site now opens on a shape-selection home page. Click a shape card to enter i
 - `#/`: home and shape entries.
 - `#/cube`: cube model and existing cube cards.
 - `#/circle`: unit circle and its reserved card area.
+- `#/sphere`: first-octant sphere surface and its reserved card area.
 - `#/topics`: home scrolled to the examples/topics area.
 
 Kelly owns the contents of these stable mounts:
@@ -147,9 +149,21 @@ Kelly owns the contents of these stable mounts:
 - `#home-topics`, `data-content-slot="home-topics"`: home topic cards.
 - `#card`, `data-content-slot="cube-panel"`: existing cube card renderer.
 - `#circle-panel`, `data-content-slot="circle-panel"`: circle examples/topic cards.
+- `#sphere-panel`, `data-content-slot="sphere-panel"`: sphere-surface examples/topic cards.
 
 The placeholders reserve layout only; they are not completed topic content. panel.js and examples.js are unchanged by this navigation/UI change. The circle model still reports `line-circle-work`, and document receives `integral-example-selected` with `event.detail.exampleId`. app.js currently updates only selection status in the circle mount.
 
 scene.js now returns `{ showModel, setActive }` from initScene. app.js owns routing; the 3D scene initializes only when a learning page is opened and stops rendering while the home page is visible. The existing callbacks remain available.
 
 Home/navigation verification: inspected the homepage at 1200 × 1000 and 390 × 844, verified both shape entries, Back to home, browser Back/Forward, and a direct Circle-route reload. The home topic link scrolls to its reserved section. Mobile Circle selection reported line-circle-work while the unrelated cube card remained hidden. No horizontal overflow was observed. A fresh homepage creates no WebGL canvas; scene initialization is deferred until opening a shape. JavaScript syntax and diff checks passed. An independent visual review rated the initial design 8.7/10; its arrow-direction and active-navigation findings were corrected. Physical phone touch was not tested.
+
+
+## First-octant sphere surface
+
+Open `#/sphere` from the home page. The geometry follows the surface example on pp. 6–7 of the team’s Math HW Omega notes: x² + y² + z² = 4 with x, y, z ≥ 0. It shows only the curved surface, without coordinate-plane caps or a solid interior. The three boundary arcs meet at (2,0,0), (0,2,0), and (0,0,2).
+
+Drag to rotate. Click the curved surface or use **Select curved surface** to highlight it. **Outward normals** and **Field F = 3k** independently show/hide two sets of arrows. Blue arrows represent unit normals n = (x,y,z)/2; dark gray arrows represent F = (0,0,3), always pointing along +z. Both use a common display scale, so field arrows have three times the length of the unit normals. Rotation changes their screen projection, not their mathematical direction.
+
+Selection reports `surface-sphere-flux` through the existing `onSelect` callback and the document’s `integral-example-selected` event (`event.detail.exampleId`). `#scene` also receives `data-example-id="surface-sphere-flux"`. Kelly can listen for that ID and render her material into `#sphere-panel`; the current panel only confirms selection. No sphere solution has been added to panel.js or examples.js.
+
+Sphere verification: browser checks covered direct surface picking, selection button, keyboard activation, rotation without accidental selection, independent arrow switches, direct-route reload, home navigation, and existing Cube/Circle selections. Desktop 1200 × 900 and narrow 390 × 844 layouts were inspected; the narrow layout had no horizontal overflow. Numeric geometry checks confirmed all 1,681 vertices lie on the radius-2 first-octant sphere, all 3,160 triangles face outward, normal arrows point radially outward, field arrows point along +z, and no caps are present. Physical phone touch and multi-touch were not tested.

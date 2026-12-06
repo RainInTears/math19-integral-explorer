@@ -9,19 +9,22 @@ let viewer;
 function updatePanels(modelId) {
   document.querySelector('#card').hidden = modelId !== 'cube';
   document.querySelector('#circle-panel').hidden = modelId !== 'circle';
+  document.querySelector('#sphere-panel').hidden = modelId !== 'sphere';
 }
 function selectExample(exampleId) {
   document.dispatchEvent(new CustomEvent('integral-example-selected', { detail: { exampleId } }));
   if (exampleId.startsWith('cube-')) showExample(exampleId);
   else if (exampleId === 'line-circle-work') {
     document.querySelector('#circle-panel-status').textContent = 'Circular path selected.';
+  } else if (exampleId === 'surface-sphere-flux') {
+    document.querySelector('#sphere-panel-status').textContent = 'Curved sphere surface selected.';
   }
 }
 
 // Hash routes work on a plain static server, including reload, Back, and direct links.
 function showRoute() {
   const route = location.hash.replace(/^#/, '') || '/';
-  const modelId = route === '/cube' ? 'cube' : route === '/circle' ? 'circle' : null;
+  const modelId = ({ '/cube': 'cube', '/circle': 'circle', '/sphere': 'sphere' })[route] || null;
   const isHome = !modelId;
   document.querySelector('#home-view').hidden = !isHome;
   document.querySelector('#shape-view').hidden = isHome;
@@ -40,13 +43,15 @@ function showRoute() {
     else window.scrollTo({ top: 0, behavior: 'instant' });
     return;
   }
-  const title = modelId === 'cube' ? 'Cube' : 'Unit circle';
+  const title = { cube: 'Cube', circle: 'Unit circle', sphere: 'Sphere patch' }[modelId];
   document.title = `${title} · Integral Explorer`;
   document.querySelector('#shape-title').textContent = title;
   document.querySelector('#shape-breadcrumb').textContent = title.toUpperCase();
-  document.querySelector('#shape-summary').textContent = modelId === 'cube'
-    ? 'Explore an edge, a face, and the interior.'
-    : 'Explore the curve, its direction, and the vector field.';
+  document.querySelector('#shape-summary').textContent = {
+    cube: 'Explore an edge, a face, and the interior.',
+    circle: 'Explore the curve, its direction, and the vector field.',
+    sphere: 'First octant of a radius-2 sphere: x, y, z ≥ 0.',
+  }[modelId];
   if (!viewer) viewer = initScene(selectExample, { onModelChange: updatePanels });
   viewer.setActive(true);
   viewer.showModel(modelId);

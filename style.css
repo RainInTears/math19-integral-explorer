@@ -162,3 +162,16 @@ footer { padding-top: 20px; margin-top: 28px; border-top: 1px solid var(--line);
 
 /* Route headings receive programmatic focus; interactive links keep visible focus rings. */
 #home-title:focus, #shape-title:focus, #content-title:focus { outline: none; }
+
+/* Reuse the existing shape entry and page styles for the sphere patch. */
+@media (min-width: 1050px) {
+  .shape-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shape-card-copy { align-items: flex-start; flex-direction: column; gap: 12px; }
+}
+.sphere-controls { flex-direction: column; align-items: center; }
+.direction-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.direction-controls button { font-size: .8125rem; padding: 10px 13px; min-height: 44px; }
+.direction-legend { margin: 18px auto 8px; max-width: 380px; text-align: left; }
+.direction-legend p { font-size: .875rem; color: var(--muted); line-height: 1.6; margin: 6px 0; }
+.normal-field-swatch { display: inline-block; width: 20px; height: 3px; margin: 0 8px 3px 0; background: #334155; }
+#sphere-panel .panel-selection { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 28px; color: var(--ink); }
