@@ -1,6 +1,12 @@
 # Integral Explorer
 
-A local Math 19 prototype made with HTML, CSS, JavaScript, and Three.js. Select one representative edge, the top face (z = 1), or the whole interior of the unit cube.
+An interactive Math 19 study website made with HTML, CSS, JavaScript, and Three.js, with shape explorers, worked examples, and topic cards.
+
+## Public website
+
+[Open Integral Explorer](https://rainintears.github.io/math19-integral-explorer/)
+
+No login is required. The repository is public, and GitHub Pages serves the site from the root of the main branch.
 
 ## Open the preview
 
@@ -15,7 +21,7 @@ On another Mac, replace the first line with the path where you cloned this repos
 
 Keep that Terminal window open, then visit http://127.0.0.1:8000 in your browser. Press Control+C in Terminal to stop the preview. If port 8000 is busy, use 8001 in both places. Double-clicking index.html does not work reliably because this project uses JavaScript modules.
 
-This is a static file preview server, not an application backend. Nothing is published. The Three.js files are already in vendor/, so the page needs no CDN or package installation.
+This is a static file preview server, not an application backend. It serves a local copy; the public version is linked above. The Three.js files are already in vendor/, so the page needs no CDN or package installation.
 
 ## Try it
 
@@ -362,3 +368,10 @@ Switching methods keeps the camera angle and page scroll position. Reopening the
 `sphere-volume.js` owns the geometry, mode visibility, full-ball samples, and `sphereColumn(x,y)` calculation. `sphere-volume-example.js` owns the new double-integral content. The shared examples registry keeps Kelly’s original ten primary examples intact and adds the companion via related Double Integrals / Polar Coordinates topic links. The existing triple example’s associated-model link now targets the complete ball. Both modes render through Kelly’s shared card renderer in `#sphere-volume-panel` (`data-content-slot="sphere-volume-panel"`). Selected IDs remain `sphere-volume-double` and `sphere-volume-triple` in `#scene.dataset.exampleId` and the standard `integral-example-selected` event.
 
 Verification: all 19 Node tests passed, including six new checks for full-height endpoints, center/rim behavior, geometry updates, all-eight-octant interior sampling, numerical agreement of both integrals with 32π/3, shared routes/relations, and strict TeX rendering. Browser checks covered direct disk picking, keyboard range endpoints, rotation without column movement, method switching, matching answers, direct routes, existing topic/example links, and Gauss regression. Layouts were inspected at 1280 × 900 and 390 × 844, with no horizontal overflow on the checked narrow double-integral page; console errors were absent. Physical phone touch/multi-touch have not been tested. Nothing is deployed or automatically committed/pushed.
+
+
+## GitHub Pages deployment
+
+GitHub Pages publishes `main` from the repository root (`/`). `.nojekyll` keeps the existing HTML/JavaScript and local vendor files unchanged instead of processing them as a Jekyll site. Changes pushed to `main` trigger a new Pages deployment. Check the Pages build/deployment status before sharing an updated version. Hash routes work under the project path without a backend rewrite.
+
+The earlier ChatGPT Sites deployment was a separate static snapshot. The GitHub Pages URL above is the primary sharing/submission address.
