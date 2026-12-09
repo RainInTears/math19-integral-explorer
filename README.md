@@ -1,6 +1,6 @@
-# One edge, one integral
+# Integral Explorer
 
-A local Math 19 prototype made with HTML, CSS, JavaScript, and Three.js. Only the edge from (0,0,0) to (1,0,0) is selectable.
+A local Math 19 prototype made with HTML, CSS, JavaScript, and Three.js. Select one representative edge, the top face (z = 1), or the whole interior of the unit cube.
 
 ## Open the preview
 
@@ -20,8 +20,11 @@ This is a static file preview server, not an application backend. Nothing is pub
 ## Try it
 
 - Drag inside the cube area to rotate the view.
-- Click the blue edge to turn it gold and reveal the solution.
-- Or press **Select this edge**. The button uses the same selection function.
+- Click the blue edge to turn it blue and reveal the solution.
+- Click the top face to highlight its area.
+- Or use **Edge**, **Face**, and **Interior**. The buttons use the same selection function as direct picking. Interior selection uses its button.
+- Each selection clears the previous highlight and displays its matching example.
+- Dots in the interior view represent sample points throughout the volume; they are not extra selectable objects.
 - Refresh the page to return to the initial state.
 - On a narrow screen, scroll below the cube to read the card.
 
@@ -29,31 +32,33 @@ This is a static file preview server, not an application backend. Nothing is pub
 
 Open examples.js in a text editor. Change only the words between quotes, and keep the commas and brackets.
 
-- Line 5: card title.
-- Line 6: question.
-- Lines 8–10: the three solution steps. Each has a title, a formula (`math`), and an explanation.
-- Line 12: final answer.
+- `title`: card title.
+- `question`: the problem statement.
+- `steps`: solution steps, each with a title, a formula (`math`), and an explanation.
+- `answer`: final answer; `answerLabel` optionally changes its heading.
 
-Save, refresh the browser, and select the edge again. `\n` inside a formula starts a new line. Changing these words does not change the cube or the edge geometry.
+Save, refresh the browser, and select the relevant part again. Formulas now use TeX inside String.raw backticks. Use an array of formula strings for separate lines. Changing the example content does not change the cube geometry.
 
 ## What each file does
 
 - index.html: page structure and local library imports.
 - style.css: colors, spacing, and phone layout.
 - examples.js: editable math content.
-- app.js: the cube, labels, rotation, picking, and card rendering.
-- vendor/: pinned Three.js 0.180.0 and OrbitControls, with the original MIT license.
+- app.js: connects model selections to the solution panel.
+- scene.js: model switching, labels, rotation, picking, and highlighting (3d-interaction).
+- sphere-patch.js: the radius-2 first-octant curved surface, grid, normals, and field arrows.
+- surface-models.js: cylinder and graph geometry; editable graph function and its derivatives.
+- panel.js: looks up an example ID and renders its card (example-panel).
+- math.js: renders TeX formulas with local KaTeX, including accessible MathML.
+- vendor/: pinned Three.js 0.180.0 and KaTeX 0.16.22 with their original licenses and local math fonts.
 
 The module and controls setup follows the [official Three.js installation guide](https://threejs.org/manual/pages/installation.html).
 
-## Later: add one clickable face
+## Cube selection interface
 
-No face selection is implemented yet. When you are ready:
+scene.js reports cube-edge, cube-face, or cube-volume through the existing onSelect callback. app.js forwards the ID to panel.js. The selected edge lies from (0,0,0) to (1,0,0); the selected face is z = 1; the volume is the full [0,1]³ cube. Other edges and faces are not selectable.
 
-1. Copy the `edgeX` object inside examples.js, call the copy `faceZ`, and replace its question and solution.
-2. In app.js, create a `THREE.PlaneGeometry(1, 1)` mesh at `(0.5, 0.5, 1)` for the top face, z = 1. Give its material `side: THREE.DoubleSide` so it can be selected from either side.
-3. In the existing pointerup handler, keep the drag check first. After checking the edge, raycast against the new face. Test the edge first so it has priority where the two meet.
-4. When the face is hit, highlight its material and call `showExample(examples.faceZ)`. This reuses the card without copying its rendering code.
+examples.js includes short working examples for all three IDs. The optional answerLabel property customizes the result heading; existing edge examples keep the previous default. Kelly can replace these examples or expand their cards without changing the model callback.
 
 ## Verification
 
@@ -65,7 +70,7 @@ Dragging visibly changed the cube's orientation. A drag beginning on the selecta
 
 ### Edge selection
 
-Clicking the blue edge turned it gold and displayed the example. A pointer-capture conflict found in the first check was corrected, and direct selection was retested successfully.
+Clicking the blue edge turned it blue and displayed the example. A pointer-capture conflict found in the first check was corrected, and direct selection was retested successfully.
 
 ### Button
 
@@ -78,3 +83,127 @@ Verified the parameterization, derivative, ds = dt, integral, and answer. Inspec
 ### Limits
 
 Phone-width testing used desktop browser resizing, not a physical phone. Real touchscreen gestures, multi-touch cancellation, and other browsers were not verified. The JavaScript files passed syntax checks. Use the command above to start a preview from your own clone. The browser verification described here was performed on the source prototype before it was copied into this repository.
+
+## Shared model–panel interface
+
+The model reports an example ID through a callback. It does not import panel.js or examples.js:
+
+```js
+// scene.js: after highlighting the selected object
+onSelect('cube-edge');
+```
+
+The panel exports a function that accepts the same ID:
+
+```js
+// panel.js: Kelly can call this without waiting for new model features
+showExample('cube-edge');
+```
+
+app.js connects them with `initScene(showExample)`. Example content is stored as `examples['cube-edge']` in examples.js. Unknown IDs log a warning and keep the current card unchanged.
+
+Agreed IDs: cube-edge, cube-face, cube-volume, sphere-volume-double, sphere-volume-triple. cube-edge, cube-face, and cube-volume are implemented. The sphere IDs are reserved for later.
+
+Coordinate this initial split with Kelly: commit it on 3d-interaction, open a pull request into main, then have Kelly update her branch from main before editing panel.js. No commit, push, or merge is performed by this refactor itself.
+
+## Cube selection verification
+
+The cube-selection changes were checked in the browser at 1200 × 900 and 390 × 844. Direct edge and top-face picking opened their matching cards. The Edge, Face, and Interior buttons updated the single active selection; keyboard Enter activated Face. Dragging across the top face rotated the cube without opening a card. The volume view displayed sample points throughout the transparent cube. Physical touchscreen and multi-touch behavior were not tested. JavaScript syntax checks and git diff --check passed.
+
+## Formula formatting and neutral/blue theme
+
+Formula strings use TeX, for example:
+
+```js
+math: String.raw`A = \int_0^1\int_0^1 1\,du\,dv = 1`
+```
+
+Use an array for multiple lines so bounds and derivatives remain readable on phones. math.js uses KaTeX with HTML for display and MathML for accessibility; see the [KaTeX API](https://katex.org/docs/api). Its files and fonts are stored locally, so no CDN is needed at runtime. Interface text uses system sans-serif fonts; mathematical symbols retain standard math fonts.
+
+All 15 example formula lines passed strict KaTeX rendering checks. The double integral was visually checked, and the triple integral fit at a 390-pixel browser viewport. The formulas are not screenshots.
+
+## Unit circle model: scene-only handoff
+
+This branch adds the team notes’ unit-circle work example (Math HW Omega.pdf, pp. 2–3) as a 3D scene. The curve is x² + y² = 1 in z = 0. Dark-blue arrowheads show counterclockwise traversal when viewed from +z; lighter-blue arrows show F(x,y) = (−y,x), with lengths proportional to field magnitude. No filled disk is selected.
+
+Click the circular path or use **Select circular path**. Selection calls the existing callback with `line-circle-work`. app.js also dispatches `integral-example-selected` with `event.detail.exampleId`; #scene exposes the current selection as data-example-id. The optional onModelChange callback reports cube or circle.
+
+No circle explanation, worked solution, or topic directory is authored here. panel.js and examples.js are unchanged. While viewing the circle, the cube card is hidden and the circle-specific content mount is shown. Kelly can connect her card to line-circle-work through that mount.
+
+Returning home and reopening Cube restores the previous cube selection and its existing card. This model is separate from the planned double/triple sphere-volume views.
+
+Unit-circle verification: direct curve picking and keyboard/button selection reported line-circle-work; a drag did not select the curve. Switching to the cube restored its selected top face and card. Browser layouts were inspected at 1200 × 900 and 390 × 844. Numeric checks confirmed that the path tangent matches F on the unit circle and has positive z orientation. Physical phone touch and multi-touch were not tested.
+
+## Home page and separate learning pages
+
+The site now opens on a shape-selection home page. Click a shape card to enter its own learning view; use Back to home or browser Back/Forward to navigate. There are no cube/circle switch buttons inside the model. These are distinct hash routes within the same static site, so no backend or special hosting rewrite is required:
+
+- `#/`: home and shape entries.
+- `#/cube`: cube model and existing cube cards.
+- `#/circle`: unit circle and its reserved card area.
+- `#/sphere`: first-octant sphere surface and its reserved card area.
+- `#/cylinder`: open cylinder side and its reserved card area.
+- `#/graph`: function graph, xy projection D, and its reserved card area.
+- `#/topics`: home scrolled to the examples/topics area.
+
+Kelly owns the contents of these stable mounts:
+
+- `#home-examples`, `data-content-slot="home-examples"`: home example entries.
+- `#home-topics`, `data-content-slot="home-topics"`: home topic cards.
+- `#card`, `data-content-slot="cube-panel"`: existing cube card renderer.
+- `#circle-panel`, `data-content-slot="circle-panel"`: circle examples/topic cards.
+- `#sphere-panel`, `data-content-slot="sphere-panel"`: sphere-surface examples/topic cards.
+
+The placeholders reserve layout only; they are not completed topic content. panel.js and examples.js are unchanged by this navigation/UI change. The circle model still reports `line-circle-work`, and document receives `integral-example-selected` with `event.detail.exampleId`. app.js currently updates only selection status in the circle mount.
+
+scene.js now returns `{ showModel, setActive }` from initScene. app.js owns routing; the 3D scene initializes only when a learning page is opened and stops rendering while the home page is visible. The existing callbacks remain available.
+
+Home/navigation verification: inspected the homepage at 1200 × 1000 and 390 × 844, verified both shape entries, Back to home, browser Back/Forward, and a direct Circle-route reload. The home topic link scrolls to its reserved section. Mobile Circle selection reported line-circle-work while the unrelated cube card remained hidden. No horizontal overflow was observed. A fresh homepage creates no WebGL canvas; scene initialization is deferred until opening a shape. JavaScript syntax and diff checks passed. An independent visual review rated the initial design 8.7/10; its arrow-direction and active-navigation findings were corrected. Physical phone touch was not tested.
+
+
+## First-octant sphere surface
+
+Open `#/sphere` from the home page. The geometry follows the surface example on pp. 6–7 of the team’s Math HW Omega notes: x² + y² + z² = 4 with x, y, z ≥ 0. It shows only the curved surface, without coordinate-plane caps or a solid interior. The three boundary arcs meet at (2,0,0), (0,2,0), and (0,0,2).
+
+Drag to rotate. Click the curved surface or use **Select curved surface** to highlight it. **Outward normals** and **Field F = 3k** independently show/hide two sets of arrows. Blue arrows represent unit normals n = (x,y,z)/2; dark gray arrows represent F = (0,0,3), always pointing along +z. Both use a common display scale, so field arrows have three times the length of the unit normals. Rotation changes their screen projection, not their mathematical direction.
+
+Selection reports `surface-sphere-flux` through the existing `onSelect` callback and the document’s `integral-example-selected` event (`event.detail.exampleId`). `#scene` also receives `data-example-id="surface-sphere-flux"`. Kelly can listen for that ID and render her material into `#sphere-panel`; the current panel only confirms selection. No sphere solution has been added to panel.js or examples.js.
+
+Sphere verification: browser checks covered direct surface picking, selection button, keyboard activation, rotation without accidental selection, independent arrow switches, direct-route reload, home navigation, and existing Cube/Circle selections. Desktop 1200 × 900 and narrow 390 × 844 layouts were inspected; the narrow layout had no horizontal overflow. Numeric geometry checks confirmed all 1,681 vertices lie on the radius-2 first-octant sphere, all 3,160 triangles face outward, normal arrows point radially outward, field arrows point along +z, and no caps are present. Physical phone touch and multi-touch were not tested.
+
+
+## Cylinder and graph surfaces
+
+These complete the three surface types in the supplied Surface Parametrizations reference: graph, cylinder, and sphere. The cylinder dimensions and graph function are illustrative choices; the reference does not specify a particular graph function or finite cylinder height.
+
+- **Cylinder** (`#/cylinder`): x² + y² = 1, 0 ≤ z ≤ 2. Only the curved side is present; both ends are open. Blue unit normals point radially outward. Click the side or use **Select curved side**; **Outward normals** toggles the arrows.
+- **Graph surface** (`#/graph`): z = 1 + 0.3 sin(1.5x) cos(1.2y) + 0.15x, over D = [−1,1] × [−1,1]. Blue unit normals follow (−fx,−fy,1), normalized to length 1. The gray region D lies in the xy plane; dashed boundary drops connect it to the graph. Only the graph is selectable. Use **Upward normals** and **Projection D** to toggle the two displays separately.
+
+Both models support drag rotation without selecting on a drag. They retain their selection when switching between shape pages. They use the same document event as the existing models:
+
+| Route | Example ID | Kelly’s card mount |
+| --- | --- | --- |
+| `#/cylinder` | `surface-cylinder` | `#cylinder-panel`, data-content-slot="cylinder-panel" |
+| `#/graph` | `surface-graph` | `#graph-panel`, data-content-slot="graph-panel" |
+
+The event is `integral-example-selected`, with the ID in `event.detail.exampleId`. These panels currently show selection status only. panel.js and examples.js remain unchanged; worked solutions belong to the content team.
+
+To change the sample graph, edit `graphDefinition` near the top of **surface-models.js**. Update `formula` (the displayed text), `f` (the height), `fx`, and `fy` (its partial derivatives) together. Keep the height above the xy plane if you want the current separated-projection illustration. `min` and `max` set the square domain, but the domain labels in scene.js and index.html must also be updated if those bounds change. The home-card drawings are static SVG illustrations; update those in index.html if the new shape differs substantially. Cylinder radius and height are in `cylinderDefinition`; update the corresponding page/scene labels if changing them.
+
+Verification: direct picking, buttons, keyboard activation, rotation without selection, normal toggles, and the graph projection toggle were checked in the browser. The graph home entry, direct routes, and reload were checked. Desktop 1200 × 1000 and narrow 390 × 844 layouts were inspected; the narrow graph page had no horizontal overflow. Numerical checks validated both meshes (2,401 vertices each), triangle orientation, graph partial derivatives, unit normals, selection color, and visibility controls. A vertical ray through the cylinder axis confirmed no end caps. Physical phone touch and multi-touch remain untested.
+
+
+## Green and Stokes contributor modes
+
+Source: the supplied four-page **Math HW Omega (1).pdf**, pp. 1–2 (Green) and pp. 3–4 (Stokes). These contributor-owned examples are separate from Kelly’s existing panel and content files.
+
+- Open Circle, then **Green’s Theorem** (`#/circle/green`). The model shades the unit disk D and its counterclockwise boundary C. Gray arrows represent F = (−y/2,x/2), whose scalar curl is 1. The worked circulation is π. The original `#/circle` view retains F = (−y,x); the two fields are intentionally different.
+- Open Sphere, then **Stokes · Unit hemisphere** (`#/sphere/stokes`). **Hemisphere** shows the outward-oriented upper unit hemisphere. **Disk** replaces it with an upward-oriented unit disk. The same counterclockwise boundary remains visible. Blue arrows on the surfaces represent unit normals, not F or curl F. Both surfaces give curl flux π for F = (−y/2,x/2,0). The original first-octant sphere remains radius 2 and is a separate example.
+
+Both theorem modes open with their example selected so students can immediately read the complete worked solution. They support drag rotation, geometry picking, buttons, and keyboard activation. Switching the Stokes surface preserves the current camera angle. The explanatory Stokes/Gauss comparison describes the base disk’s opposite roles; this change does not implement Kelly’s Gauss example.
+
+Edit **theorem-examples.js** to change the English questions, use cases, TeX formulas, solution steps, answers, conditions, and common mistakes. Each formula is a String.raw TeX string; use an array for multiple display lines. **theorem-panel.js** renders this content into `#theorem-panel` (`data-content-slot="green-stokes-panel"`). Kelly can later reuse the same content objects in her shared card template. Existing panel.js and examples.js are unchanged.
+
+**theorem-models.js** contains the two models. **scene.js** reports `green-unit-circle` or `stokes-hemisphere-disk` through the existing selection callback. app.js sends the same `integral-example-selected` document event with `event.detail.exampleId`, and `#scene` receives the corresponding `data-example-id`. Shape mode links live in index.html. Topic-directory entries can link directly to the two routes above; the home content placeholders remain reserved for Kelly.
+
+Verification: browser checks covered Green’s entry from Circle and its button, Stokes Hemisphere/Disk buttons and keyboard selection, rotation retaining the chosen Stokes surface, direct-route loading/reloading, correct example IDs, and returning to the original Circle and first-octant sphere modes. Desktop 1200 × 900 and narrow 390 × 844 layouts were inspected; neither theorem route overflowed horizontally at the narrow width, and the mobile solution text and formulas were reviewed. Every theorem TeX expression rendered successfully with local KaTeX. Numerical geometry checks verified the unit upper hemisphere, outward normals and winding, upward disk normals, unchanged boundary object, counterclockwise arrow directions, and Green field directions. Integrating projected mesh triangles gave approximately 3.13655, approaching π at the finite mesh resolution; the worked solution uses the exact integral. Physical phone touch and multi-touch were not tested.
