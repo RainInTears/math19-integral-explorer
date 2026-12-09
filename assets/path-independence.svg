@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+  <title id="title">Path independence for the FTLI example</title>
+  <desc id="desc">Three paths directed from A=(0,0) to B=(1,2) have equal work integral 7 for F=(2x+y,2y+x).</desc>
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#dce1e8" stroke-width=".6"/></pattern>
+    <marker id="navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#465f85" stroke-width="1.5"/></marker>
+    <marker id="sage" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#657358" stroke-width="1.5"/></marker>
+    <marker id="gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#8b7445" stroke-width="1.5"/></marker>
+  </defs>
+  <rect width="720" height="360" rx="10" fill="#f0f3f8"/>
+  <rect x="28" y="28" width="664" height="272" fill="url(#grid)"/>
+  <g fill="none" stroke-width="2.5" stroke-linecap="round">
+    <path d="M100 265C110 100 275 42 380 80S535 120 620 95" stroke="#465f85"/>
+    <path d="M100 265Q225 222 365 172T620 95" stroke="#657358"/>
+    <path d="M100 265C310 300 510 295 620 95" stroke="#8b7445"/>
+    <path d="M275 68Q295 68 315 70" stroke="#465f85" marker-end="url(#navy)"/>
+    <path d="M305 194L342 181" stroke="#657358" marker-end="url(#sage)"/>
+    <path d="M384 274Q404 271 424 266" stroke="#8b7445" marker-end="url(#gold)"/>
+  </g>
+  <g fill="#23262c"><circle cx="100" cy="265" r="5"/><circle cx="620" cy="95" r="5"/></g>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="19" fill="#23262c">
+    <text x="48" y="301">A = (0, 0)</text><text x="561" y="63">B = (1, 2)</text>
+    <text x="310" y="49" fill="#465f85">Work = 7</text>
+    <text x="341" y="157" fill="#566449">Work = 7</text>
+    <text x="350" y="309" fill="#806737">Work = 7</text>
+    <text x="360" y="344" text-anchor="middle" font-size="17">F = (2x + y, 2y + x) · Same endpoints, equal work</text>
+  </g>
+</svg>

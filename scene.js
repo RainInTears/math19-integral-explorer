@@ -23,7 +23,7 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
   const extraSurfaces = { cylinder: createSurfaceModel('cylinder'), graph: createSurfaceModel('graph') };
   for (const model of Object.values(extraSurfaces)) { model.group.visible = false; scene.add(model.group); }
   const extraSelected = { cylinder: false, graph: false };
-  const theoremModels = { green: createTheoremModel('green'), stokes: createTheoremModel('stokes') };
+  const theoremModels = { green: createTheoremModel('green'), stokes: createTheoremModel('stokes'), gauss: createTheoremModel('gauss') };
   for (const model of Object.values(theoremModels)) { model.group.visible = false; scene.add(model.group); }
   let activeModel = 'cube';
   let cubeSelection = null;
@@ -272,9 +272,18 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
 
   function selectTheorem(id) {
     const model = theoremModels[id]; model.setSelected(true);
-    const exampleId = id === 'green' ? 'green-unit-circle' : 'stokes-hemisphere-disk';
+    const exampleId = { green: 'green-unit-circle', stokes: 'stokes-hemisphere-disk', gauss: 'gauss-hemisphere' }[id];
     container.dataset.exampleId = exampleId;
-    description.textContent = id === 'green' ? 'Selected: counterclockwise boundary C and the unit disk D.'
+    if (id === 'gauss') {
+      const closed = model.getMode() === 'closed';
+      document.querySelector('#gauss-close-disk').setAttribute('aria-pressed', String(closed));
+      document.querySelector('#gauss-flux-summary').textContent = closed
+        ? 'Closed surface · Hemisphere flux: +π; bottom disk flux: −π; net outward flux: 0.'
+        : 'Open surface · Hemisphere flux: +π. Bottom disk not added.';
+      description.textContent = closed
+        ? 'The bottom disk closes the hemisphere. Blue normals point outward on the hemisphere and downward on the disk.'
+        : 'Curved hemisphere only; the bottom is open. Blue normals point outward.';
+    } else description.textContent = id === 'green' ? 'Selected: counterclockwise boundary C and the unit disk D.'
       : model.getMode() === 'hemisphere' ? 'Upper unit hemisphere: outward normals; boundary C is counterclockwise from +z.'
       : 'Replacement disk: upward normals; the same counterclockwise boundary C.';
     onSelect(exampleId);
@@ -285,7 +294,7 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
       model.group.add(new THREE.ArrowHelper(direction, new THREE.Vector3(), length, 0x94a3b8, 0.08, 0.04));
       addLabel(name, direction.clone().multiplyScalar(length + 0.15), '#64748b', model.group);
     }
-    addLabel('C', new THREE.Vector3(1.12,0,0), '#5d7599', model.group);
+    if (id !== 'gauss') addLabel('C', new THREE.Vector3(1.12,0,0), '#5d7599', model.group);
   }
   document.querySelector('#select-green').addEventListener('click', () => selectTheorem('green'));
   for (const mode of ['hemisphere','disk']) document.querySelector(`#stokes-${mode}`).addEventListener('click', () => {
@@ -294,7 +303,14 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     selectTheorem('stokes');
   });
 
+  document.querySelector('#gauss-close-disk').addEventListener('click', () => {
+    const model = theoremModels.gauss;
+    model.setMode(model.getMode() === 'closed' ? 'open' : 'closed');
+    selectTheorem('gauss');
+  });
+
   function showModel(modelId) {
+    const unitHemisphereView = { target: [0,0,0.35], camera: [2.5,-3.1,2.5] };
     const models = {
       cube: { title: 'EXPLORE THE UNIT CUBE', domain: '[0, 1]³',
         hint: 'Drag to rotate · Click the edge or top face', label: 'Interactive unit cube',
@@ -315,7 +331,10 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
         target: [0,0,0], camera: [1.7,-2.1,3.8], prompt: '' },
       stokes: { title: 'STOKES’ THEOREM', domain: 'R = 1',
         hint: 'Drag to rotate · Switch the spanning surface', label: 'Stokes theorem hemisphere and disk',
-        target: [0,0,0.35], camera: [2.5,-3.1,2.5], prompt: '' },
+        ...unitHemisphereView, prompt: '' },
+      gauss: { title: 'GAUSS’ DIVERGENCE THEOREM', domain: 'R = 1',
+        hint: 'Drag to rotate · Close the hemisphere with a bottom disk', label: 'Gauss theorem hemisphere and closing disk',
+        ...unitHemisphereView, prompt: '' },
       sphere: { title: 'EXPLORE THE SPHERE PATCH', domain: 'R = 2',
         hint: 'Drag to rotate · Click the curved surface', label: 'Interactive first-octant sphere surface',
         target: [0.65, 0.65, 0.85], camera: [4.6, 5.8, 4.6],
@@ -329,12 +348,12 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     spherePatch.group.visible = modelId === 'sphere';
     for (const [id, extra] of Object.entries(extraSurfaces)) extra.group.visible = id === modelId;
     for (const [id, model] of Object.entries(theoremModels)) model.group.visible = id === modelId;
-    for (const id of ['cube', 'circle', 'sphere', 'cylinder', 'graph', 'green', 'stokes']) {
+    for (const id of ['cube', 'circle', 'sphere', 'cylinder', 'graph', 'green', 'stokes', 'gauss']) {
       document.querySelector(`#${id}-controls`).hidden = id !== modelId;
     }
     document.querySelector('#circle-legend').hidden = modelId !== 'circle';
     document.querySelector('#sphere-legend').hidden = modelId !== 'sphere';
-    for (const id of ['cylinder', 'graph', 'green', 'stokes']) document.querySelector(`#${id}-legend`).hidden = modelId !== id;
+    for (const id of ['cylinder', 'graph', 'green', 'stokes', 'gauss']) document.querySelector(`#${id}-legend`).hidden = modelId !== id;
     document.querySelector('#model-title').textContent = model.title;
     document.querySelector('#model-domain').textContent = model.domain;
     document.querySelector('#scene-hint').textContent = model.hint;
@@ -416,7 +435,7 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
   }).observe(container);
   document.querySelector('#loading').remove();
   for (const button of [...Object.values(buttons), curveButton, surfaceButton, normalButton, fieldButton]) button.disabled = false;
-  document.querySelectorAll('#cylinder-controls button, #graph-controls button, #green-controls button, #stokes-controls button').forEach(button => { button.disabled = false; });
+  document.querySelectorAll('#cylinder-controls button, #graph-controls button, #green-controls button, #stokes-controls button, #gauss-controls button').forEach(button => { button.disabled = false; });
   function setActive(active) {
     controls.enabled = active;
     if (!active) { gesture = null; activePointers.clear(); }

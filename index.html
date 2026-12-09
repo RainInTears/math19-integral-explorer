@@ -88,8 +88,14 @@
       <section id="home-content" class="home-content" aria-labelledby="content-title">
         <div class="section-heading"><h2 id="content-title" tabindex="-1">Examples & topics</h2><span>Another way into the mathematics</span></div>
         <div class="content-slots">
-          <div id="home-examples" data-content-slot="home-examples" class="content-slot"><span class="slot-label">WORKED EXAMPLES</span><h3>Follow a problem, step by step.</h3><p>Complete examples will appear here.</p></div>
-          <div id="home-topics" data-content-slot="home-topics" class="content-slot"><span class="slot-label">TOPIC CARDS</span><h3>Find the method you need.</h3><p>Review cards will appear here.</p></div>
+          <details id="examples-section" class="directory-section content-slot" open>
+            <summary>Worked Examples</summary>
+            <div id="home-examples" data-content-slot="home-examples" aria-label="Worked Examples"></div>
+          </details>
+          <details id="topics-section" class="directory-section content-slot topic-theme">
+            <summary>Topic Cards</summary>
+            <div id="home-topics" data-content-slot="home-topics"></div>
+          </details>
         </div>
       </section>
     </section>
@@ -105,7 +111,7 @@
       <a href="#/circle" data-model="circle">Line integral</a><a href="#/circle/green" data-model="green">Green’s Theorem</a>
     </nav>
     <nav id="sphere-modes" class="shape-modes" aria-label="Sphere examples" hidden>
-      <a href="#/sphere" data-model="sphere">First-octant surface · R = 2</a><a href="#/sphere/stokes" data-model="stokes">Stokes · Unit hemisphere</a>
+      <a href="#/sphere" data-model="sphere">First-octant surface · R = 2</a><a href="#/sphere/stokes" data-model="stokes">Stokes · Unit hemisphere</a><a href="#/sphere/gauss" data-model="gauss">Gauss · Unit hemisphere</a>
     </nav>
     <div class="workspace">
       <section class="explorer" aria-label="Interactive unit cube">
@@ -149,6 +155,14 @@
             <button id="stokes-hemisphere" type="button" disabled aria-pressed="true">Hemisphere</button>
             <button id="stokes-disk" type="button" disabled aria-pressed="false">Disk</button>
           </div>
+          <div id="gauss-controls" class="scene-controls" role="group" aria-label="Close the Gauss surface" hidden>
+            <button id="gauss-close-disk" type="button" disabled aria-pressed="false">Close with bottom disk</button>
+          </div>
+          <div id="gauss-legend" class="direction-legend" hidden>
+            <p>Blue arrows: outward unit normals. The closing disk points downward.</p>
+            <p>Field used in the calculation: F = (0, 0, 1). The closed surface has no boundary.</p>
+            <p id="gauss-flux-summary" role="status">Open surface · Hemisphere flux: +π. Bottom disk not added.</p>
+          </div>
           <div id="green-legend" class="direction-legend" hidden>
             <p>Blue: boundary C and enclosed disk D. Boundary arrows are counterclockwise from +z.</p>
             <p>Gray arrows: F = (−y/2, x/2). Scalar curl = 1.</p>
@@ -178,7 +192,7 @@
       <aside data-content-slot="cube-panel" id="card" aria-live="polite" aria-atomic="true">
         <p class="eyebrow">ONE SHAPE, THREE INTEGRALS</p><h2>From a line<br><em>to a volume.</em></h2><p>Measure the edge, top face, or interior of a unit cube.</p><div class="empty-formula"><span>L</span> = ∫<sub>C</sub> 1 <span>ds</span></div><div class="card-prompt"><span class="prompt-mark" aria-hidden="true">C</span><p>Choose a part of the cube to follow its calculation, one step at a time.</p></div><p class="quiet">Use the buttons below the cube for easier selection.</p>
       </aside>
-      <aside id="theorem-panel" data-content-slot="green-stokes-panel" aria-label="Green or Stokes worked example" hidden></aside>
+      <aside id="theorem-panel" data-content-slot="green-stokes-panel" aria-label="Theorem worked example" hidden></aside>
       <aside id="circle-panel" data-content-slot="circle-panel" hidden>
         <p class="eyebrow">EXAMPLES & TOPICS</p>
         <h2>Follow the calculation.</h2>
@@ -186,13 +200,17 @@
         <p id="circle-panel-status" class="panel-selection" role="status">Select the circular path in the model.</p>
       </aside>
       <aside id="cylinder-panel" data-content-slot="cylinder-panel" hidden>
-        <p class="eyebrow">EXAMPLES & TOPICS</p><h2>Follow the calculation.</h2>
-        <p>Worked examples and topic cards for the cylinder side will appear here.</p>
+        <div id="cylinder-calculation">
+          <p class="eyebrow">SCALAR SURFACE INTEGRAL</p><h2>Integrate over the curved side.</h2>
+          <p>Select the cylinder side to evaluate the scalar surface integral of x² + y² + z². The ends are open.</p>
+        </div>
         <p id="cylinder-panel-status" class="panel-selection" role="status">Select the cylinder side in the model.</p>
       </aside>
       <aside id="graph-panel" data-content-slot="graph-panel" hidden>
-        <p class="eyebrow">EXAMPLES & TOPICS</p><h2>Follow the calculation.</h2>
-        <p>Worked examples and topic cards for the graph surface will appear here.</p>
+        <div id="graph-calculation">
+          <p class="eyebrow">UPWARD FLUX</p><h2>From a graph to its projection.</h2>
+          <p>Select the graph surface to calculate upward flux for F = (0, 0, 1) over the projected square. Blue arrows show unit normals.</p>
+        </div>
         <p id="graph-panel-status" class="panel-selection" role="status">Select the graph surface in the model.</p>
       </aside>
       <aside id="sphere-panel" data-content-slot="sphere-panel" hidden>
