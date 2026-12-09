@@ -29,8 +29,8 @@ export function createTheoremModel(kind) {
   for (let i = 0; i < 4; i++) {
     const t = i * Math.PI / 2 + Math.PI / 4;
     const p = point(Math.PI / 3, t);
-    outward.add(new THREE.ArrowHelper(p.clone().normalize(), p, 0.42, 0x2563eb, 0.1, 0.06));
-    upward.add(new THREE.ArrowHelper(new THREE.Vector3(0,0,1), new THREE.Vector3(0.5*Math.cos(t),0.5*Math.sin(t),0),0.42,0x2563eb,0.1,0.06));
+    outward.add(new THREE.ArrowHelper(p.clone().normalize(), p, 0.42, 0x5d7599, 0.1, 0.06));
+    upward.add(new THREE.ArrowHelper(new THREE.Vector3(0,0,1), new THREE.Vector3(0.5*Math.cos(t),0.5*Math.sin(t),0),0.42,0x5d7599,0.1,0.06));
   }
   hemisphere.add(outward); group.add(hemisphere, upward);
   const field = new THREE.Group();
@@ -53,8 +53,8 @@ export function createTheoremModel(kind) {
     setMode, getMode: () => mode,
     pickables: () => [ring, kind === 'green' || mode === 'disk' ? disk : hemi],
     setSelected(selected) {
-      ring.material.color.set(selected ? 0x2563eb : 0x475569);
-      for (const mesh of [disk,hemi]) { mesh.material.color.set(selected ? 0x2563eb : 0x94a3b8); mesh.material.opacity = selected ? 0.33 : 0.23; }
+      ring.material.color.set(selected ? 0x5d7599 : 0x475569);
+      for (const mesh of [disk,hemi]) { mesh.material.color.set(selected ? 0x5d7599 : 0x94a3b8); mesh.material.opacity = selected ? 0.33 : 0.23; }
     },
   };
 }
