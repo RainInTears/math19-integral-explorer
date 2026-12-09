@@ -88,8 +88,14 @@
       <section id="home-content" class="home-content" aria-labelledby="content-title">
         <div class="section-heading"><h2 id="content-title" tabindex="-1">Examples & topics</h2><span>Another way into the mathematics</span></div>
         <div class="content-slots">
-          <div id="home-examples" data-content-slot="home-examples" class="content-slot" aria-label="Worked Examples"></div>
-          <div id="home-topics" data-content-slot="home-topics" class="content-slot"><span class="slot-label">TOPIC CARDS</span><h3>Find the method you need.</h3><p>Review cards will appear here.</p></div>
+          <details id="examples-section" class="directory-section content-slot" open>
+            <summary>Worked Examples</summary>
+            <div id="home-examples" data-content-slot="home-examples" aria-label="Worked Examples"></div>
+          </details>
+          <details id="topics-section" class="directory-section content-slot topic-theme">
+            <summary>Topic Cards</summary>
+            <div id="home-topics" data-content-slot="home-topics"></div>
+          </details>
         </div>
       </section>
     </section>
@@ -186,13 +192,17 @@
         <p id="circle-panel-status" class="panel-selection" role="status">Select the circular path in the model.</p>
       </aside>
       <aside id="cylinder-panel" data-content-slot="cylinder-panel" hidden>
-        <p class="eyebrow">EXAMPLES & TOPICS</p><h2>Follow the calculation.</h2>
-        <p>Worked examples and topic cards for the cylinder side will appear here.</p>
+        <div id="cylinder-calculation">
+          <p class="eyebrow">SCALAR SURFACE INTEGRAL</p><h2>Integrate over the curved side.</h2>
+          <p>Select the cylinder side to evaluate the scalar surface integral of x² + y² + z². The ends are open.</p>
+        </div>
         <p id="cylinder-panel-status" class="panel-selection" role="status">Select the cylinder side in the model.</p>
       </aside>
       <aside id="graph-panel" data-content-slot="graph-panel" hidden>
-        <p class="eyebrow">EXAMPLES & TOPICS</p><h2>Follow the calculation.</h2>
-        <p>Worked examples and topic cards for the graph surface will appear here.</p>
+        <div id="graph-calculation">
+          <p class="eyebrow">UPWARD FLUX</p><h2>From a graph to its projection.</h2>
+          <p>Select the graph surface to calculate upward flux for F = (0, 0, 1) over the projected square. Blue arrows show unit normals.</p>
+        </div>
         <p id="graph-panel-status" class="panel-selection" role="status">Select the graph surface in the model.</p>
       </aside>
       <aside id="sphere-panel" data-content-slot="sphere-panel" hidden>

@@ -1,4 +1,6 @@
-import { showLibrary } from './example-library.js';
+import { shapeSelectionExamples } from './examples.js';
+import { appendRelatedTopics } from './topic-panel.js';
+import { showContent } from './content-directory.js';
 import { initScene } from './scene.js';
 import { showExample } from './panel.js';
 import { renderMath } from './math.js';
@@ -25,8 +27,13 @@ function updatePanels(modelId) {
 function selectExample(exampleId) {
   document.dispatchEvent(new CustomEvent('integral-example-selected', { detail: { exampleId } }));
   if (['green-unit-circle','stokes-hemisphere-disk'].includes(exampleId)) showTheorem(exampleId);
-  else if (['surface-cylinder', 'surface-graph'].includes(exampleId)) {
+  else if (Object.hasOwn(shapeSelectionExamples, exampleId)) {
     const id = exampleId.slice('surface-'.length);
+    const workedId = shapeSelectionExamples[exampleId];
+    const target = document.querySelector(`#${id}-calculation`);
+    showExample(workedId, target);
+    appendRelatedTopics(target, workedId);
+    document.querySelector(`#${id}-panel`).dataset.exampleId = workedId;
     document.querySelector(`#${id}-panel-status`).textContent = id === 'cylinder' ? 'Cylinder side selected.' : 'Graph surface selected.';
   }
   else if (exampleId.startsWith('cube-')) showExample(exampleId);
@@ -42,7 +49,7 @@ function showRoute() {
   const route = location.hash.replace(/^#/, '') || '/';
   const modelId = ({ '/cube': 'cube', '/circle': 'circle', '/sphere': 'sphere', '/cylinder': 'cylinder', '/graph': 'graph', '/circle/green': 'green', '/sphere/stokes': 'stokes' })[route] || null;
   const isHome = !modelId;
-  const isLibrary = route === '/topics' || route.startsWith('/examples/');
+  const isLibrary = route === '/topics' || route.startsWith('/topics/') || route === '/examples' || route.startsWith('/examples/');
   document.querySelector('#home-view').hidden = !isHome;
   document.querySelector('#shape-view').hidden = isHome;
   const shapesLink = document.querySelector('#nav-shapes');
@@ -54,11 +61,11 @@ function showRoute() {
   if (isHome) {
     viewer?.setActive(false);
     document.title = 'Integral Explorer · Math 19';
-    const libraryHeading = showLibrary(route.startsWith('/examples/') ? route.slice('/examples/'.length) : null);
-    if (route.startsWith('/examples/')) document.title = `${libraryHeading.textContent} · Integral Explorer`;
+    const libraryHeading = showContent(route);
+    if (route.startsWith('/examples/') || route.startsWith('/topics/')) document.title = `${libraryHeading.textContent} · Integral Explorer`;
     const heading = isLibrary ? libraryHeading : document.querySelector('#home-title');
     heading.focus({ preventScroll: true });
-    if (isLibrary) document.querySelector('#home-examples').scrollIntoView({ block: 'start' });
+    if (isLibrary) document.querySelector('#home-content').scrollIntoView({ block: 'start' });
     else window.scrollTo({ top: 0, behavior: 'instant' });
     return;
   }

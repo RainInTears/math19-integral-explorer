@@ -1,3 +1,4 @@
+import { appendRelatedTopics } from './topic-panel.js';
 import { examples, mainExampleIds, exampleCategories } from './examples.js';
 import { showExample, textElement } from './panel.js';
 
@@ -16,9 +17,9 @@ export function showLibrary(exampleId) {
   mount.replaceChildren();
   if (exampleId) {
     const back = textElement('a', '← All worked examples', 'library-back');
-    back.href = '#/topics'; mount.append(back);
+    back.href = '#/examples'; mount.append(back);
     const card = document.createElement('article'); mount.append(card);
-    if (!mainExampleIds.includes(exampleId)) {
+    if (!Object.hasOwn(examples, exampleId)) {
       card.append(textElement('h2', 'Example not found'), textElement('p', 'Choose an example from the directory.'));
     } else {
       showExample(exampleId, card);
@@ -27,6 +28,7 @@ export function showLibrary(exampleId) {
         const model = textElement('a', 'Explore the associated shape', 'library-back');
         model.href = `#${example.modelRoute}`; card.append(model);
       }
+      appendRelatedTopics(card, exampleId);
     }
   } else {
     mount.append(textElement('h2', 'Worked Examples'));

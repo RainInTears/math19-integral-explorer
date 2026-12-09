@@ -645,3 +645,100 @@ examples["sphere-volume-triple"] = {
 };
 
 export const mainExampleIds = ["paraboloid-volume", "cylinder-mass", "sphere-volume-triple", "line-circle-work", "line-parabola", "surface-sphere-flux", "green-unit-circle", "ftli-potential", "stokes-hemisphere-disk", "gauss-hemisphere"];
+
+// Additional shape calculations stay outside mainExampleIds.
+examples['surface-cylinder-scalar'] = {
+  id: 'surface-cylinder-scalar',
+  title: 'Scalar surface integral over an open cylinder',
+  category: 'Surface Integrals',
+  topicIds: ['scalar-surface-integrals', 'surface-parametrization'],
+  modelRoute: '/cylinder',
+  problem: [
+    { text: 'Evaluate the scalar surface integral over the curved side of the open cylinder of radius 1 and height 2. The top and bottom disks are not included.' },
+    { math: String.raw`I=\iint_S(x^2+y^2+z^2)\,dS` },
+  ],
+  use: 'Cylindrical surface parametrization provides simple angular and vertical bounds and a constant surface-area factor.',
+  formulas: String.raw`\iint_S g\,dS=\iint_D g(\mathbf X)\lVert\mathbf X_\theta\times\mathbf X_z\rVert\,d\theta\,dz`,
+  parameters: [
+    { math: String.raw`S:x^2+y^2=1,\qquad 0\le z\le2` },
+    { text: 'Only the curved side is included. A scalar surface integral does not require a choice of normal orientation.' },
+  ],
+  steps: [
+    {
+      title: 'Parametrize the surface',
+      math: [String.raw`\mathbf X(\theta,z)=(\cos\theta,\sin\theta,z)`, String.raw`0\le\theta\le2\pi,\qquad0\le z\le2`],
+      explanation: 'The angle traces one full rotation, while z runs from the lower rim to the upper rim.',
+    },
+    {
+      title: 'Determine the surface element',
+      math: [
+        String.raw`\mathbf X_\theta=(-\sin\theta,\cos\theta,0)`,
+        String.raw`\mathbf X_z=(0,0,1)`,
+        String.raw`\mathbf X_\theta\times\mathbf X_z=(\cos\theta,\sin\theta,0)`,
+        String.raw`\lVert\mathbf X_\theta\times\mathbf X_z\rVert=1`,
+        String.raw`dS=\lVert\mathbf X_\theta\times\mathbf X_z\rVert\,d\theta\,dz=d\theta\,dz`,
+      ],
+      explanation: 'The cross product points outward. Its magnitude supplies the area factor; this scalar integral uses the magnitude rather than a dot product with a normal.',
+    },
+    {
+      title: 'Substitute and calculate',
+      math: [
+        String.raw`x^2+y^2=\cos^2\theta+\sin^2\theta=1`,
+        String.raw`\begin{aligned}I&=\int_0^2\int_0^{2\pi}(1+z^2)\,d\theta\,dz\\&=2\pi\int_0^2(1+z^2)\,dz\\&=2\pi\left[z+\frac{z^3}{3}\right]_0^2\\&=2\pi\left(2+\frac83\right)\\&=\frac{28\pi}{3}.\end{aligned}`,
+      ],
+      explanation: 'Substitute the surface equation into the scalar integrand, integrate around each horizontal circle, and then accumulate from z = 0 to z = 2.',
+    },
+  ],
+  answer: '28π/3',
+  meaning: 'The scalar quantity x² + y² + z² accumulated over the curved side is 28π/3.',
+  conditions: 'This is a scalar surface integral, not a flux integral. Reversing the normal orientation does not affect its value. Only the curved side is included; do not add top or bottom disks.',
+  references: ['Adapted from the Math 19 classroom example for a cylinder with arbitrary radius R and height h.'],
+};
+
+examples['surface-graph-flux'] = {
+  id: 'surface-graph-flux',
+  title: 'Upward flux through a graph surface',
+  category: 'Surface Integrals',
+  topicIds: ['surface-parametrization', 'surface-normals', 'flux'],
+  modelRoute: '/graph',
+  problem: [
+    { text: 'Find the upward flux of the constant vector field through the existing graph surface over the square D.' },
+    { math: String.raw`\mathbf F=(0,0,1),\qquad\iint_S\mathbf F\cdot\hat{\mathbf n}\,dS` },
+  ],
+  use: 'A graph surface can be parametrized directly using x and y. Its upward-oriented vector surface element allows the flux to be calculated over the projected region.',
+  formulas: String.raw`\iint_S\mathbf F\cdot\hat{\mathbf n}\,dS=\iint_D\mathbf F(\mathbf X)\cdot(\mathbf X_x\times\mathbf X_y)\,dx\,dy`,
+  parameters: [
+    { math: [String.raw`z=f(x,y)=1+0.3\sin(1.5x)\cos(1.2y)+0.15x`, String.raw`D=[-1,1]\times[-1,1]`] },
+    { text: 'Choose the upward orientation. The displayed blue arrows are unit normals, not the vector field F used in this calculation.' },
+  ],
+  steps: [
+    {
+      title: 'Parametrize the surface',
+      math: [String.raw`\mathbf X(x,y)=(x,y,f(x,y))`, String.raw`-1\le x\le1,\qquad-1\le y\le1`],
+      explanation: 'The parameters are the coordinates of the projected square in the xy-plane.',
+    },
+    {
+      title: 'Find the upward-oriented surface element',
+      math: [String.raw`\mathbf X_x=(1,0,f_x)`, String.raw`\mathbf X_y=(0,1,f_y)`, String.raw`\mathbf X_x\times\mathbf X_y=(-f_x,-f_y,1)`],
+      explanation: 'The positive z-component gives the upward orientation. This cross-product vector includes both orientation and surface-area scaling.',
+    },
+    {
+      title: 'Calculate the flux',
+      math: [
+        String.raw`\mathbf F\cdot(\mathbf X_x\times\mathbf X_y)=(0,0,1)\cdot(-f_x,-f_y,1)=1`,
+        String.raw`\begin{aligned}\iint_S\mathbf F\cdot\hat{\mathbf n}\,dS&=\iint_D1\,dA\\&=\int_{-1}^{1}\int_{-1}^{1}1\,dy\,dx\\&=4.\end{aligned}`,
+      ],
+      explanation: 'The vertical unit field picks out the z-component of the vector surface element, so only the projected area remains. No explicit evaluation of the derivatives is needed.',
+    },
+  ],
+  answer: '4',
+  meaning: 'For a constant upward unit vector field, the upward flux through a graph equals the area of its projection onto the xy-plane.',
+  conditions: 'The graph is smooth on the entire projected square and is oriented upward. Reversing orientation would give flux −4.',
+  mistake: 'The projected area is not generally equal to the actual surface area. The vector surface element already includes the orientation and surface-area factor; do not multiply by its magnitude again.',
+};
+
+// Keep the scene callback/event identifiers unchanged.
+export const shapeSelectionExamples = {
+  'surface-cylinder': 'surface-cylinder-scalar',
+  'surface-graph': 'surface-graph-flux',
+};

@@ -253,3 +253,76 @@ No substantive mathematical correction was required beyond the restorations alre
 Local browser checks opened all ten entries and verified their answers and rendered step lists, category grouping, directory return via browser Back, and direct-link reload. All 154 display/inline expressions in the full registry passed strict local KaTeX parsing. At 390 × 844, all ten library cards had document width 390px; longer formulas scrolled inside their own containers. Desktop and mobile screenshots were reviewed. Cube Edge/Face/Interior, keyboard circle selection, sphere-patch selection, Green entry, and Stokes Hemisphere/Disk controls retained their IDs and correct answers. Browser console reported no errors. Syntax and whitespace checks passed. The theorem content and all geometry files remain unchanged.
 
 Physical touch gestures and other browser engines have not been tested. Topic Cards, new 3D models, and a Gauss visualization remain outside this round.
+
+## Topic cards and cross-navigation (Round 2)
+
+The existing Examples & Topics area now has two collapsible sections. Opening one closes the other; both may be collapsed. Worked Examples retain their blue styling and ten-entry directory. Topic Cards use white cards, sage formula panels and local sage link accents, with one selected category visible at a time. Cards form two columns above 760px and one column on phones. No homepage hero, shape card, geometry, or worked solution content was changed.
+
+`topics.js` contains the nineteen source records: stable ID, title, category, Quick Review fields, flexible Full Details blocks, source example associations, and optional model/diagram metadata. `topic-panel.js` renders these records through the existing text/KaTeX helpers. Source headings and ordered instructions remain semantic sections and lists; implementation notes and diagram instructions are excluded. No source Markdown is fetched at runtime. The requested sage theme takes precedence over the source introduction's older blue-formula styling instruction.
+
+`content-directory.js` owns section/category controls and remembers choices in memory and, when available, session storage. `#/topics` restores the directory selection; `#/topics/<id>` opens a separate topic detail view. `#/examples` explicitly returns to the worked-example directory, while all existing `#/examples/<id>` routes remain valid. Direct loads, reloads, Back and Forward use the existing hash router. Detail pages focus their title, and scrolling keeps the content heading and return link available. Unknown topic/example IDs show a directory recovery link.
+
+`topic-relations.js` reconciles the existing example tags with the source associations once, then derives both navigation directions. `variable-density` aliases to `triple-integrals`; it is not a twentieth card. The source adds normals/flux associations for Stokes and Gauss. Verified cube edge and face calculations are reachable by example route for scalar line and scalar surface integrals, while staying outside the ten main directory entries. Related topics appear only at the end of worked-example detail cards, after all calculations, references and the existing associated-shape link.
+
+| Topic ID | Worked example IDs | Existing visualization route |
+| --- | --- | --- |
+| `double-integrals` | `paraboloid-volume` | `#/cube` (face area context) |
+| `cartesian-coordinates` | `paraboloid-volume` | `#/cube` |
+| `polar-coordinates` | `paraboloid-volume` | `#/circle/green` (unit disk context) |
+| `triple-integrals` | `cylinder-mass`, `sphere-volume-triple` | `#/cube` (interior context) |
+| `cylindrical-coordinates` | `cylinder-mass` | `#/cylinder` (coordinate context, not the mass solid) |
+| `spherical-coordinates` | `sphere-volume-triple` | `#/sphere` (angular context, not the full ball) |
+| `curve-parametrization` | `line-circle-work`, `line-parabola` | `#/circle` |
+| `scalar-line-integrals` | `cube-edge` | `#/cube` |
+| `vector-line-integrals` | `line-circle-work`, `line-parabola` | `#/circle` |
+| `surface-parametrization` | `surface-sphere-flux` | `#/sphere` |
+| `surface-normals` | `surface-sphere-flux`, `stokes-hemisphere-disk`, `gauss-hemisphere` | `#/sphere/stokes` |
+| `scalar-surface-integrals` | `cube-face` | `#/cube` |
+| `flux` | `surface-sphere-flux`, `gauss-hemisphere` | `#/sphere` |
+| `conservative-fields` | `ftli-potential` | Shared static SVG |
+| `potential-functions` | `ftli-potential` | None |
+| `ftli` | `ftli-potential` | Shared static SVG |
+| `greens-theorem` | `green-unit-circle` | `#/circle/green` |
+| `stokes-theorem` | `stokes-hemisphere-disk` | `#/sphere/stokes` |
+| `divergence-theorem` | `gauss-hemisphere` | None; Gauss visualization deferred |
+
+`assets/path-independence.svg` is the only new diagram. Conservative Fields and FTLI reuse it. It shows A=(0,0), B=(1,2), three paths directed from A to B, and equal work 7 for the existing FTLI field. The graphic has accessible descriptive text and a caption. On narrow screens its own keyboard-accessible scroll region preserves readable label sizes. Compact cards contain no images.
+
+### Round 2 mathematical checks
+
+Quick Review and Full Details retain the supplied mathematics, including vector versus scalar orientation, domain conditions for conservative fields, spherical differential lengths, and the oriented cross-product flux formula. No new substantive mathematical corrections were needed. The source's supplied Stokes lecture citation remains visible without claiming independent verification. Context text explicitly distinguishes the existing open cylinder and sphere patch from the solid mass/volume examples.
+
+### Round 2 tests
+
+Run `node --test tests/topic-content.test.mjs` for source IDs/category counts, retained Quick Review content and complete Full Details prose/display formulas, valid reciprocal associations, the density alias, strict KaTeX parsing of all 153 topic expressions, and permitted model/diagram destinations. No dependencies are installed.
+
+Local browser checks covered all nineteen detail routes with reload; every topic-to-example link and its reverse; all four category controls (6/3/4/6 cards); section expansion/collapse and keyboard activation; directory/category restoration; the twelve linked example destinations including cube edge/face; and mobile widths for all nineteen details and four card categories. At 390 × 844 there was no document-level horizontal overflow. Desktop two-column and mobile single-column layouts and the shared SVG were visually inspected. Existing cube, circle, sphere-patch, Green and Stokes controls were checked again. Browser console reported no errors. Geometry, theorem data and Round 1 worked solutions remain unchanged.
+
+Physical touchscreen gestures and additional browser engines remain untested. Gauss visualization integration is intentionally deferred. Round 2 is not committed, pushed, merged, or submitted as a PR.
+
+## Remaining shape calculations (Round 3)
+
+The Cylinder and Graph Surface explorers now use the existing shared calculation renderer after selection. Their initial panels describe the available calculation, and selection replaces that prompt with the complete three-step solution, answer, explanation, cautions, and related topics. Selection status remains a separate live status element; normal and projection controls are unchanged.
+
+| Existing selection/event ID | Shared example ID and detail route | Related topic IDs | Shape route | Answer |
+| --- | --- | --- | --- | --- |
+| `surface-cylinder` | `surface-cylinder-scalar` / `#/examples/surface-cylinder-scalar` | `scalar-surface-integrals`, `surface-parametrization` | `#/cylinder` | 28π/3 |
+| `surface-graph` | `surface-graph-flux` / `#/examples/surface-graph-flux` | `surface-parametrization`, `surface-normals`, `flux` | `#/graph` | 4 |
+
+`examples.js` adds both records and exports `shapeSelectionExamples` to translate the original scene IDs. `app.js` keeps dispatching the original `integral-example-selected` event and renders into `#cylinder-calculation` / `#graph-calculation` inside the existing panel mounts. The scene's `data-example-id` values stay unchanged. Each calculation has a working associated-shape link on its dedicated detail page. The existing relationship module derives Topic Card, Topic Detail and Related topics links from the new example tags without another mapping. The ten `mainExampleIds` and their content remain unchanged; these are additional shape-specific calculations.
+
+### Round 3 mathematical checks
+
+The existing `cylinderDefinition` has radius 1 and height 2, with an open lateral surface. Its parametrization has unit area factor, so integrating 1 + z² around each horizontal circle and from z=0 to z=2 gives 2π(2 + 8/3) = 28π/3. Only the curved side contributes. This scalar integral uses the magnitude of the cross product and is independent of normal orientation.
+
+The existing `graphDefinition` has f(x,y) = 1 + 0.3 sin(1.5x) cos(1.2y) + 0.15x on [-1,1]². Its derivatives agree with the model, and Xx × Xy = (−fx,−fy,1) points upward. Dotting with the constant field (0,0,1) gives 1, so the upward flux is the projected square's area, 4. The actual graph surface area is generally different. Panel text explicitly identifies the displayed arrows as unit normals, not the field.
+
+No geometry or Stokes code was modified, and no Gauss visualization was added. The classroom attribution supplied for the cylinder is retained; no additional source claims were introduced.
+
+### Round 3 verification
+
+Run `node --test tests/*.test.mjs`: all eight tests pass. The new shape tests verify legacy selection mappings, unchanged main-library IDs, reciprocal topic associations, strict KaTeX rendering, actual model dimensions and equations, graph partial derivatives by finite differences, cylinder scalar integration by Simpson quadrature, and upward graph flux by summing projected mesh triangles.
+
+Local browser checks covered both dedicated routes with reload, direct mesh picking, keyboard/button selection, repeated selections, selection feedback, outward/upward normal switches, and the projection switch. A graph drag did not select the surface. Both new calculations appear through the appropriate compact Topic Cards and Topic Detail links, and each has working reverse topic links. The main library still has ten entries and excludes both additions. Existing cube, circle, sphere patch, Green, and Stokes controls were checked again. At 1280px and 390px widths the panels fit the page; long formulas remain within their own scroll containers. Browser console reported no errors. Syntax and whitespace checks pass.
+
+Round 3 changed `examples.js`, `app.js`, `index.html`, this README, the existing topic relationship test expectation, and added `tests/shape-calculations.test.mjs`. Round 2 pending changes were preserved. Physical touchscreen gestures and additional browser engines remain untested. Nothing has been committed, pushed, merged, or submitted as a PR for Rounds 2–3.
