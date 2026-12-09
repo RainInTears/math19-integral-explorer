@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Integral Explorer · Math 19</title>
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css?v=watercolor-atlas-1">
+  <link rel="stylesheet" href="style.css?v=sphere-volume-1">
   <script type="importmap">
     {"imports": {"three": "./vendor/three.module.js", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"}}
   </script>
@@ -111,7 +111,7 @@
       <a href="#/circle" data-model="circle">Line integral</a><a href="#/circle/green" data-model="green">Green’s Theorem</a>
     </nav>
     <nav id="sphere-modes" class="shape-modes" aria-label="Sphere examples" hidden>
-      <a href="#/sphere" data-model="sphere">First-octant surface · R = 2</a><a href="#/sphere/stokes" data-model="stokes">Stokes · Unit hemisphere</a><a href="#/sphere/gauss" data-model="gauss">Gauss · Unit hemisphere</a>
+      <a href="#/sphere" data-model="sphere">First-octant surface · R = 2</a><a href="#/sphere/stokes" data-model="stokes">Stokes · Unit hemisphere</a><a href="#/sphere/gauss" data-model="gauss">Gauss · Unit hemisphere</a><a href="#/sphere/volume/double" data-model="volume">Volume · R = 2</a>
     </nav>
     <div class="workspace">
       <section class="explorer" aria-label="Interactive unit cube">
@@ -171,6 +171,18 @@
             <p>Boundary arrows: counterclockwise from +z. Blue surface arrows: unit normals.</p>
             <p>The disk replaces the hemisphere; it does not close a solid here.</p>
           </div>
+          <div id="sphere-volume-controls" class="sphere-controls" hidden>
+            <div class="scene-controls" role="group" aria-label="Choose a sphere volume method">
+              <button id="volume-double" type="button" disabled aria-pressed="true">Double integral</button>
+              <button id="volume-triple" type="button" disabled aria-pressed="false">Triple integral</button>
+            </div>
+            <div id="volume-column-controls" class="volume-column-controls">
+              <label for="volume-radius">Move the vertical slice · r = <output id="volume-radius-value" for="volume-radius">1.00</output></label>
+              <input id="volume-radius" type="range" min="0" max="2" step="0.01" value="1" disabled>
+              <p id="volume-column-readout" role="status"></p>
+            </div>
+          </div>
+          <p id="sphere-volume-legend" class="volume-legend" hidden></p>
           <div id="sphere-controls" class="scene-controls sphere-controls" hidden>
             <button id="select-sphere" type="button" disabled aria-pressed="false">Select curved surface</button>
             <div class="direction-controls" role="group" aria-label="Show directions">
@@ -192,6 +204,7 @@
       <aside data-content-slot="cube-panel" id="card" aria-live="polite" aria-atomic="true">
         <p class="eyebrow">ONE SHAPE, THREE INTEGRALS</p><h2>From a line<br><em>to a volume.</em></h2><p>Measure the edge, top face, or interior of a unit cube.</p><div class="empty-formula"><span>L</span> = ∫<sub>C</sub> 1 <span>ds</span></div><div class="card-prompt"><span class="prompt-mark" aria-hidden="true">C</span><p>Choose a part of the cube to follow its calculation, one step at a time.</p></div><p class="quiet">Use the buttons below the cube for easier selection.</p>
       </aside>
+      <aside id="sphere-volume-panel" data-content-slot="sphere-volume-panel" aria-label="Sphere volume calculation" hidden></aside>
       <aside id="theorem-panel" data-content-slot="green-stokes-panel" aria-label="Theorem worked example" hidden></aside>
       <aside id="circle-panel" data-content-slot="circle-panel" hidden>
         <p class="eyebrow">EXAMPLES & TOPICS</p>
@@ -224,7 +237,7 @@
     <footer><span>MATH 19 / INTERACTIVE REVIEW</span><span>Integral Explorer</span></footer>
   </main>
   <script type="module">
-    import('./app.js?v=watercolor-atlas-1').catch(error => {
+    import('./app.js?v=sphere-volume-1').catch(error => {
       const loading = document.querySelector('#loading');
       if (loading) loading.textContent = 'The 3D view could not load. Open this page through the local preview server and use a browser with WebGL enabled.';
       console.error(error);

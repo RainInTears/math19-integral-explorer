@@ -268,3 +268,11 @@ footer span:first-child { letter-spacing: .12em; }
 .topic-diagram { max-width: 100%; overflow-x: auto; }
 .topic-diagram img { min-width: 560px; }
 .topic-diagram:focus-visible { outline: 2px solid var(--topic-accent); outline-offset: 3px; }
+
+.volume-column-controls { width: min(100%, 370px); margin: 18px auto 0; text-align: left; }
+.volume-column-controls label { display: block; color: var(--accent-dark); font-size: .8125rem; margin-bottom: 8px; }
+.volume-column-controls input { display: block; width: 100%; min-height: 44px; accent-color: var(--accent); cursor: pointer; }
+.volume-column-controls p, .volume-legend { color: var(--muted); font-size: .75rem; line-height: 1.7; }
+.volume-column-controls p { font-variant-numeric: tabular-nums; margin: 4px 0 0; }
+.volume-legend { margin: 17px auto 8px; text-align: left; max-width: 380px; }
+#sphere-volume-panel > h3 { font-size: .8125rem; margin: 25px 0 7px; }

@@ -10,13 +10,15 @@ import { graphDefinition } from './surface-models.js';
 // Existing cube math/cards remain owned by the panel module.
 document.querySelector('.empty-formula').replaceChildren(renderMath(String.raw`L = \int_C 1\,ds`));
 let viewer;
+let previousModelId;
 
 function updatePanels(modelId) {
+  document.querySelector('#sphere-volume-panel').hidden = !['volume-double','volume-triple'].includes(modelId);
   document.querySelector('#theorem-panel').hidden = !['green', 'stokes', 'gauss'].includes(modelId);
   document.querySelector('#circle-modes').hidden = !['circle','green'].includes(modelId);
-  document.querySelector('#sphere-modes').hidden = !['sphere','stokes','gauss'].includes(modelId);
+  document.querySelector('#sphere-modes').hidden = !['sphere','stokes','gauss','volume-double','volume-triple'].includes(modelId);
   for (const link of document.querySelectorAll('.shape-modes a')) {
-    if (link.dataset.model === modelId) link.setAttribute('aria-current','page');
+    if (link.dataset.model === modelId || (link.dataset.model === 'volume' && modelId.startsWith('volume-'))) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
   document.querySelector('#card').hidden = modelId !== 'cube';
@@ -26,7 +28,21 @@ function updatePanels(modelId) {
 }
 function selectExample(exampleId) {
   document.dispatchEvent(new CustomEvent('integral-example-selected', { detail: { exampleId } }));
-  if (['green-unit-circle','stokes-hemisphere-disk'].includes(exampleId)) showTheorem(exampleId);
+  if (['sphere-volume-double','sphere-volume-triple'].includes(exampleId)) {
+    const target = document.querySelector('#sphere-volume-panel');
+    showExample(exampleId, target);
+    if (exampleId === 'sphere-volume-triple') {
+      const heading = document.createElement('h3'); heading.textContent = 'Why the spherical volume factor?';
+      const note = document.createElement('p'); note.textContent = 'The local side lengths are radial thickness, polar-angle arc length, and azimuthal arc length. Their product gives the volume element.';
+      target.append(heading,note,renderMath(String.raw`dV=d\rho\,(\rho\,d\phi)\,(\rho\sin\phi\,d\theta)`));
+    }
+    appendRelatedTopics(target,exampleId);
+    const other = document.createElement('a'); other.className = 'library-back';
+    other.href = exampleId.endsWith('double') ? '#/sphere/volume/triple' : '#/sphere/volume/double';
+    other.textContent = exampleId.endsWith('double') ? 'Compare with the triple integral →' : 'Compare with the double integral →';
+    target.append(other);
+  }
+  else if (['green-unit-circle','stokes-hemisphere-disk'].includes(exampleId)) showTheorem(exampleId);
   else if (exampleId === 'gauss-hemisphere') {
     const target = document.querySelector('#theorem-panel');
     showExample(exampleId, target);
@@ -52,7 +68,9 @@ function selectExample(exampleId) {
 // Hash routes work on a plain static server, including reload, Back, and direct links.
 function showRoute() {
   const route = location.hash.replace(/^#/, '') || '/';
-  const modelId = ({ '/cube': 'cube', '/circle': 'circle', '/sphere': 'sphere', '/cylinder': 'cylinder', '/graph': 'graph', '/circle/green': 'green', '/sphere/stokes': 'stokes', '/sphere/gauss': 'gauss' })[route] || null;
+  const modelId = ({ '/cube': 'cube', '/circle': 'circle', '/sphere': 'sphere', '/cylinder': 'cylinder', '/graph': 'graph', '/circle/green': 'green', '/sphere/stokes': 'stokes', '/sphere/gauss': 'gauss', '/sphere/volume/double': 'volume-double', '/sphere/volume/triple': 'volume-triple' })[route] || null;
+  const keepVolumeView = modelId?.startsWith('volume-') && previousModelId?.startsWith('volume-');
+  previousModelId = modelId;
   const isHome = !modelId;
   const isLibrary = route === '/topics' || route.startsWith('/topics/') || route === '/examples' || route.startsWith('/examples/');
   document.querySelector('#home-view').hidden = !isHome;
@@ -74,7 +92,7 @@ function showRoute() {
     else window.scrollTo({ top: 0, behavior: 'instant' });
     return;
   }
-  const title = { cube: 'Cube', circle: 'Unit circle', sphere: 'Sphere patch', cylinder: 'Cylinder', graph: 'Graph surface', green: 'Circle · Green’s Theorem', stokes: 'Sphere · Stokes’ Theorem', gauss: 'Sphere · Gauss’ Theorem' }[modelId];
+  const title = { cube: 'Cube', circle: 'Unit circle', sphere: 'Sphere patch', cylinder: 'Cylinder', graph: 'Graph surface', green: 'Circle · Green’s Theorem', stokes: 'Sphere · Stokes’ Theorem', gauss: 'Sphere · Gauss’ Theorem', 'volume-double': 'Sphere · Volume', 'volume-triple': 'Sphere · Volume' }[modelId];
   document.title = `${title} · Integral Explorer`;
   document.querySelector('#shape-title').textContent = title;
   document.querySelector('#shape-breadcrumb').textContent = title.toUpperCase();
@@ -86,13 +104,17 @@ function showRoute() {
     green: 'A counterclockwise boundary and the scalar curl over its enclosed region.',
     stokes: 'Replace the upper unit hemisphere with a disk. Keep the same oriented boundary.',
     gauss: 'Close the upper unit hemisphere with a downward-oriented bottom disk to apply Gauss’ Theorem.',
+    'volume-double': 'The full radius-2 ball: sum vertical heights over its circular xy projection.',
+    'volume-triple': 'The same full radius-2 ball: accumulate volume throughout its interior.',
     sphere: 'First octant of a radius-2 sphere: x, y, z ≥ 0.',
   }[modelId];
   if (!viewer) viewer = initScene(selectExample, { onModelChange: updatePanels });
   viewer.setActive(true);
   viewer.showModel(modelId);
-  document.querySelector('#shape-title').focus({ preventScroll: true });
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (!keepVolumeView) {
+    document.querySelector('#shape-title').focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
 }
 window.addEventListener('hashchange', showRoute);
 showRoute();
