@@ -207,3 +207,24 @@ footer span:first-child { letter-spacing: .12em; }
 @media (min-width: 761px) and (max-height: 740px) {
   .explorer { position: relative; top: auto; }
 }
+
+/* Shared example library and cards use the existing atlas palette and step styles. */
+#home-examples { grid-column: 1 / -1; min-width: 0; scroll-margin-top: 24px; }
+#home-examples > h2 { margin-top: 0; font: 400 1.8rem var(--serif); }
+#home-examples > section { margin-top: 22px; }
+.example-directory { list-style: none; margin: 0; padding: 0; }
+.example-directory li + li { border-top: 1px solid var(--line); }
+.example-directory a { display: block; padding: 12px 0; min-height: 44px; color: var(--accent-dark); text-decoration: none; font-size: .9375rem; }
+.example-directory a:hover { text-decoration: underline; }
+.example-topics { display: block; margin-top: 4px; color: var(--muted); font-size: .75rem; line-height: 1.7; }
+.library-back { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-dark); margin-bottom: 14px; }
+.worked-example { min-width: 0; max-width: 100%; }
+.worked-example > h3 { font-size: .875rem; font-weight: 600; line-height: 1.5; font-family: inherit; margin: 24px 0 10px; letter-spacing: normal; }
+.worked-example > p, #home-examples .worked-example p { margin: 10px 0; font-size: .875rem; line-height: 1.8; }
+.worked-example .example-reference { font-size: .75rem; }
+.worked-example .answer { flex-wrap: wrap; }
+.worked-example h2 { overflow-wrap: anywhere; font: 400 2rem/1.12 var(--serif); letter-spacing: -.025em; }
+.worked-example .steps h3 { font-family: inherit; }
+.math-inline { font-size: .95em; }
+.math-line:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: -2px; }
+@media (min-width: 1051px) { #home-examples .worked-example { max-width: 850px; } }

@@ -216,3 +216,40 @@ The visual work on `codex/mathematical-atlas-design` uses a pure white page and 
 `assets/watercolor-hero.jpg` is the selected locally stored image (approximately 309 KB); `assets/watercolor-hero.prompt.txt` records its built-in image-generation prompt. No external image/font service is required to load the page. `DESIGN.md` documents the current visual constraints and roles. Shape thumbnails retain native SVG geometry with lightly colored backgrounds; model colors are coordinated in scene.js, sphere-patch.js, surface-models.js, and theorem-models.js.
 
 Desktop model panels remain visible while reading long solutions; narrow layouts stack the model above its card. Existing route, example ID, content-mount, and math interfaces are preserved. Browser checks covered 1280 × 900 and 390 × 844 layouts, cube selection and the Stokes surface switch. Physical phone touch was not tested. This visual branch has not been committed, pushed, merged, or published automatically.
+
+## Unified worked examples library (Round 1)
+
+The Worked Examples mount in Examples & Topics now groups ten complete solutions into four categories. `#/topics` opens the directory; `#/examples/<id>` opens a solution, including on reload. The “All worked examples” link returns to the directory. Native hash history supports Back and Forward. Unknown example IDs show a recovery link. The homepage hero, navigation, shape cards, and geometry are preserved.
+
+`examples.js` is the shared registry, including the three existing cube entries. `mainExampleIds` specifies the ten directory entries; `exampleCategories` defines their grouping. Green and Stokes entries reference the original objects from `theorem-examples.js`; their questions, formulas, steps, answers, and cautions are not rewritten or copied. Their directory titles and related topics are added as metadata.
+
+Main entries support `id`, `title` / `libraryTitle`, `category`, `topicIds`, `problem`, `use`, `formulas`, `parameters`, ordered `steps`, `answer`, `meaning`, `conditions`, `mistake`, `orientation`, `references`, and optional `modelRoute`. Content sections accept text or ordered `{text}` / `{math}` blocks, preserving prose and complete calculations together. Steps support these blocks through `content`, alongside the existing `math` and `explanation` fields. Existing `question`, `theorem`, `label`, and `answerLabel` fields remain compatible. Optional sections are omitted when absent. Inline TeX in prose uses `$...$`; display expressions use the shared strict KaTeX utility, which still defaults to display mode. No source-note Markdown file is fetched at runtime.
+
+`showExample(id, target)` in `panel.js` renders any registered example into an element. Omitting `target` retains the original cube-card interface. `showTheorem(id)` retains the theorem-only interface and delegates to the same renderer. Circle and sphere-patch selections now display their full examples in their existing mounts. `integral-example-selected` and all selection IDs are unchanged. The cylinder mass example has no model link: its solid radius-2, height-3 cylinder differs from the existing open radius-1 side model. Likewise, the full solid sphere is not linked to the first-octant surface model.
+
+| Example ID | Related topic IDs |
+| --- | --- |
+| `paraboloid-volume` | `double-integrals`, `cartesian-coordinates`, `polar-coordinates` |
+| `cylinder-mass` | `triple-integrals`, `cylindrical-coordinates`, `variable-density` |
+| `sphere-volume-triple` | `triple-integrals`, `spherical-coordinates` |
+| `line-circle-work` | `curve-parametrization`, `vector-line-integrals` |
+| `line-parabola` | `curve-parametrization`, `vector-line-integrals` |
+| `surface-sphere-flux` | `surface-parametrization`, `surface-normals`, `flux` |
+| `green-unit-circle` | `greens-theorem` |
+| `ftli-potential` | `conservative-fields`, `potential-functions`, `ftli` |
+| `stokes-hemisphere-disk` | `stokes-theorem` |
+| `gauss-hemisphere` | `divergence-theorem` |
+
+The reserved `sphere-volume-double` ID remains unimplemented. Cube IDs remain `cube-edge`, `cube-face`, and `cube-volume`, available through their existing model controls.
+
+### Mathematical source and corrections
+
+`WORKED_EXAMPLES_SOURCE.md` is the source for the eight newly authored entries; the existing theorem module remains authoritative for Green and Stokes. Complete display calculations are retained, including both Cartesian and polar paraboloid evaluations, the sphere-patch cross product and substitution, potential-function construction and verification, and each closed-surface / bottom-disk / curved-hemisphere flux calculation. Lecture references are retained without claiming independent verification of the unavailable original lecture files. Diagram production directions and editorial notes are not displayed.
+
+No substantive mathematical correction was required beyond the restorations already recorded in the source file’s editorial notes. In particular, vector line integrals use vector displacement; the parabola uses dy = 2t dt; the sphere-patch cross product is outward; Gauss closes the surface with a downward disk; and spherical bounds cover the entire sphere. The source already includes the completed Cartesian evaluation and the corrected spherical heading. Added method guidance and cautions explain these existing choices.
+
+### Round 1 verification
+
+Local browser checks opened all ten entries and verified their answers and rendered step lists, category grouping, directory return via browser Back, and direct-link reload. All 154 display/inline expressions in the full registry passed strict local KaTeX parsing. At 390 × 844, all ten library cards had document width 390px; longer formulas scrolled inside their own containers. Desktop and mobile screenshots were reviewed. Cube Edge/Face/Interior, keyboard circle selection, sphere-patch selection, Green entry, and Stokes Hemisphere/Disk controls retained their IDs and correct answers. Browser console reported no errors. Syntax and whitespace checks passed. The theorem content and all geometry files remain unchanged.
+
+Physical touch gestures and other browser engines have not been tested. Topic Cards, new 3D models, and a Gauss visualization remain outside this round.

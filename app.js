@@ -1,3 +1,4 @@
+import { showLibrary } from './example-library.js';
 import { initScene } from './scene.js';
 import { showExample } from './panel.js';
 import { renderMath } from './math.js';
@@ -30,9 +31,9 @@ function selectExample(exampleId) {
   }
   else if (exampleId.startsWith('cube-')) showExample(exampleId);
   else if (exampleId === 'line-circle-work') {
-    document.querySelector('#circle-panel-status').textContent = 'Circular path selected.';
+    showExample(exampleId, document.querySelector('#circle-panel'));
   } else if (exampleId === 'surface-sphere-flux') {
-    document.querySelector('#sphere-panel-status').textContent = 'Curved sphere surface selected.';
+    showExample(exampleId, document.querySelector('#sphere-panel'));
   }
 }
 
@@ -41,20 +42,23 @@ function showRoute() {
   const route = location.hash.replace(/^#/, '') || '/';
   const modelId = ({ '/cube': 'cube', '/circle': 'circle', '/sphere': 'sphere', '/cylinder': 'cylinder', '/graph': 'graph', '/circle/green': 'green', '/sphere/stokes': 'stokes' })[route] || null;
   const isHome = !modelId;
+  const isLibrary = route === '/topics' || route.startsWith('/examples/');
   document.querySelector('#home-view').hidden = !isHome;
   document.querySelector('#shape-view').hidden = isHome;
   const shapesLink = document.querySelector('#nav-shapes');
   const topicsLink = document.querySelector('#nav-topics');
   shapesLink.removeAttribute('aria-current');
   topicsLink.removeAttribute('aria-current');
-  if (route === '/topics') topicsLink.setAttribute('aria-current', 'page');
+  if (isLibrary) topicsLink.setAttribute('aria-current', 'page');
   else shapesLink.setAttribute('aria-current', isHome ? 'page' : 'location');
   if (isHome) {
     viewer?.setActive(false);
     document.title = 'Integral Explorer · Math 19';
-    const heading = document.querySelector(route === '/topics' ? '#content-title' : '#home-title');
+    const libraryHeading = showLibrary(route.startsWith('/examples/') ? route.slice('/examples/'.length) : null);
+    if (route.startsWith('/examples/')) document.title = `${libraryHeading.textContent} · Integral Explorer`;
+    const heading = isLibrary ? libraryHeading : document.querySelector('#home-title');
     heading.focus({ preventScroll: true });
-    if (route === '/topics') document.querySelector('#home-content').scrollIntoView({ block: 'start' });
+    if (isLibrary) document.querySelector('#home-examples').scrollIntoView({ block: 'start' });
     else window.scrollTo({ top: 0, behavior: 'instant' });
     return;
   }
