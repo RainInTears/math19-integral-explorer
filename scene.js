@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createSpherePatch } from './sphere-patch.js';
 import { createSurfaceModel } from './surface-models.js';
 import { createTheoremModel } from './theorem-models.js';
+import { createSphereVolume } from './sphere-volume.js';
 
 // Public interface: report the selected example ID without rendering its card.
 export function initScene(onSelect, { onModelChange = () => {} } = {}) {
@@ -25,6 +26,7 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
   const extraSelected = { cylinder: false, graph: false };
   const theoremModels = { green: createTheoremModel('green'), stokes: createTheoremModel('stokes'), gauss: createTheoremModel('gauss') };
   for (const model of Object.values(theoremModels)) { model.group.visible = false; scene.add(model.group); }
+  const sphereVolume = createSphereVolume(); sphereVolume.group.visible = false; scene.add(sphereVolume.group);
   let activeModel = 'cube';
   let cubeSelection = null;
   let circleSelected = false;
@@ -309,7 +311,42 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     selectTheorem('gauss');
   });
 
+  const volumeRadius = document.querySelector('#volume-radius');
+  function updateColumn(x,y) {
+    const c = sphereVolume.setColumn(x,y);
+    volumeRadius.value = c.r;
+    document.querySelector('#volume-column-readout').textContent = `r = ${c.r.toFixed(2)} · top = ${c.top.toFixed(2)} · bottom = ${c.bottom.toFixed(2)} · height = ${c.height.toFixed(2)}`;
+    document.querySelector('#volume-radius-value').textContent = c.r.toFixed(2);
+  }
+  volumeRadius.addEventListener('input', () => {
+    const radius = Number(volumeRadius.value);
+    updateColumn(radius*Math.SQRT1_2,radius*Math.SQRT1_2);
+  });
+  updateColumn(Math.SQRT1_2,Math.SQRT1_2);
+  for(const method of ['double','triple']) document.querySelector(`#volume-${method}`).addEventListener('click',()=>{
+    location.hash = `/sphere/volume/${method}`;
+  });
+  for(const [name,direction] of circleAxes) {
+    sphereVolume.group.add(new THREE.ArrowHelper(direction,new THREE.Vector3(),2.65,0x94a3b8,0.11,0.055));
+    sphereVolume.group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([direction.clone().multiplyScalar(-2.5),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0xb5bbc4})));
+    addLabel(name,direction.clone().multiplyScalar(2.85),'#64748b',sphereVolume.group).scale.multiplyScalar(1.4);
+  }
+  addLabel('D',new THREE.Vector3(-1,0.8,0.05),'#7d795f',sphereVolume.doubleView).scale.multiplyScalar(1.4);
+  addLabel('ρ',new THREE.Vector3(0.85,0.85,0.85),'#465f85',sphereVolume.tripleView).scale.multiplyScalar(1.4);
+  addLabel('φ',new THREE.Vector3(0.28,0.28,0.64),'#465f85',sphereVolume.tripleView).scale.multiplyScalar(1.3);
+  addLabel('θ',new THREE.Vector3(0.9,0.25,0),'#7d795f',sphereVolume.tripleView).scale.multiplyScalar(1.3);
+  function selectVolume() {
+    const method = sphereVolume.getMode();
+    container.dataset.exampleId = `sphere-volume-${method}`;
+    description.textContent = method === 'double'
+      ? 'The yellow disk is D in z = 0. The blue segment spans bottom to top; its length is the height.'
+      : 'Dots represent samples throughout the full ball. The ray and arcs indicate spherical coordinates, not surface normals.';
+    onSelect(`sphere-volume-${method}`);
+  }
+
   function showModel(modelId) {
+    const isVolume = modelId.startsWith('volume-');
+    const keepVolumeCamera = isVolume && activeModel.startsWith('volume-');
     const unitHemisphereView = { target: [0,0,0.35], camera: [2.5,-3.1,2.5] };
     const models = {
       cube: { title: 'EXPLORE THE UNIT CUBE', domain: '[0, 1]³',
@@ -335,6 +372,12 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
       gauss: { title: 'GAUSS’ DIVERGENCE THEOREM', domain: 'R = 1',
         hint: 'Drag to rotate · Close the hemisphere with a bottom disk', label: 'Gauss theorem hemisphere and closing disk',
         ...unitHemisphereView, prompt: '' },
+      'volume-double': { title: 'SPHERE VOLUME · DOUBLE INTEGRAL', domain: 'R = 2',
+        hint: 'Drag to rotate · Move r, or select a point on D', label: 'Sphere volume from vertical heights',
+        target:[0,0,0],camera:[6,-7,5],prompt:'' },
+      'volume-triple': { title: 'SPHERE VOLUME · TRIPLE INTEGRAL', domain: 'R = 2',
+        hint: 'Drag to rotate · Explore the full interior', label: 'Sphere volume in spherical coordinates',
+        target:[0,0,0],camera:[6,-7,5],prompt:'' },
       sphere: { title: 'EXPLORE THE SPHERE PATCH', domain: 'R = 2',
         hint: 'Drag to rotate · Click the curved surface', label: 'Interactive first-octant sphere surface',
         target: [0.65, 0.65, 0.85], camera: [4.6, 5.8, 4.6],
@@ -343,6 +386,17 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     const model = models[modelId];
     if (!model) throw new Error(`Unknown model: ${modelId}`);
     activeModel = modelId;
+    sphereVolume.group.visible = isVolume;
+    document.querySelector('#sphere-volume-controls').hidden = !isVolume;
+    document.querySelector('#sphere-volume-legend').hidden = !isVolume;
+    document.querySelector('#volume-column-controls').hidden = modelId !== 'volume-double';
+    if(isVolume) {
+      sphereVolume.setMode(modelId.endsWith('double') ? 'double' : 'triple');
+      for(const method of ['double','triple']) document.querySelector(`#volume-${method}`).setAttribute('aria-pressed',String(modelId === `volume-${method}`));
+      document.querySelector('#sphere-volume-legend').textContent = modelId === 'volume-double'
+        ? 'Pale yellow: xy projection D. Slate segment: the full vertical height. The faint shell locates both hemispheres.'
+        : 'Slate dots: interior volume samples. ρ: radial distance; φ: angle from +z; θ: angle from +x in the xy-plane.';
+    }
     cubeGroup.visible = modelId === 'cube';
     circleGroup.visible = modelId === 'circle';
     spherePatch.group.visible = modelId === 'sphere';
@@ -358,11 +412,14 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     document.querySelector('#model-domain').textContent = model.domain;
     document.querySelector('#scene-hint').textContent = model.hint;
     document.querySelector('.explorer').setAttribute('aria-label', model.label);
-    controls.target.set(...model.target);
-    camera.position.set(...model.camera);
+    if (!keepVolumeCamera) {
+      controls.target.set(...model.target);
+      camera.position.set(...model.camera);
+    }
     controls.update();
     onModelChange(modelId);
-    if (theoremModels[modelId]) selectTheorem(modelId);
+    if (isVolume) selectVolume();
+    else if (theoremModels[modelId]) selectTheorem(modelId);
     else if (modelId === 'cube' && cubeSelection) selectExample(cubeSelection);
     else if (modelId === 'circle' && circleSelected) selectCircle();
     else if (modelId === 'sphere' && sphereSelected) selectSphere();
@@ -399,6 +456,13 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
     pointer.set((event.clientX - rect.left) / rect.width * 2 - 1,
       -(event.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
+    if (activeModel.startsWith('volume-')) {
+      if (activeModel === 'volume-double') {
+        const hit = raycaster.intersectObject(sphereVolume.disk)[0];
+        if (hit) updateColumn(hit.point.x,hit.point.y);
+      }
+      return;
+    }
     if (activeModel === 'circle') {
       if (raycaster.intersectObject(circleLine).length) selectCircle();
       return;
@@ -436,6 +500,7 @@ export function initScene(onSelect, { onModelChange = () => {} } = {}) {
   document.querySelector('#loading').remove();
   for (const button of [...Object.values(buttons), curveButton, surfaceButton, normalButton, fieldButton]) button.disabled = false;
   document.querySelectorAll('#cylinder-controls button, #graph-controls button, #green-controls button, #stokes-controls button, #gauss-controls button').forEach(button => { button.disabled = false; });
+  document.querySelectorAll('#sphere-volume-controls button, #sphere-volume-controls input').forEach(control=>{control.disabled=false;});
   function setActive(active) {
     controls.enabled = active;
     if (!active) { gesture = null; activePointers.clear(); }

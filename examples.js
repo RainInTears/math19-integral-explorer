@@ -1,3 +1,4 @@
+import { sphereVolumeDouble } from './sphere-volume-example.js';
 import { theoremExamples } from './theorem-examples.js';
 // Edit the question, steps, and answer below. Math uses TeX inside String.raw`...`.
 // For several formula lines, use an array of String.raw strings. Refresh after saving.
@@ -743,3 +744,7 @@ export const shapeSelectionExamples = {
   'surface-cylinder': 'surface-cylinder-scalar',
   'surface-graph': 'surface-graph-flux',
 };
+
+// Companion visualization content; preserve the ten source examples and their calculations.
+examples['sphere-volume-double'] = sphereVolumeDouble;
+examples['sphere-volume-triple'].modelRoute = '/sphere/volume/triple';
