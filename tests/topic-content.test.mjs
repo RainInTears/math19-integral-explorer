@@ -68,14 +68,14 @@ test('all topic formulas render under the same strict KaTeX settings as the app'
 });
 
 test('visualization routes use existing models and reuse exactly one new SVG', () => {
-  const routes = new Set(['/cube', '/circle', '/sphere', '/cylinder', '/graph', '/circle/green', '/sphere/stokes']);
+  const routes = new Set(['/cube', '/circle', '/sphere', '/cylinder', '/graph', '/circle/green', '/sphere/stokes', '/sphere/gauss']);
   for (const topic of Object.values(topics)) {
     if (topic.model) assert.ok(routes.has(topic.model.route));
     if (topic.diagram) assert.ok(fs.existsSync(new URL(`../${topic.diagram}`, import.meta.url)));
   }
   assert.equal(topics['greens-theorem'].model.route, '/circle/green');
   assert.equal(topics['stokes-theorem'].model.route, '/sphere/stokes');
-  assert.equal(topics['divergence-theorem'].model, undefined);
+  assert.equal(topics['divergence-theorem'].model.route, '/sphere/gauss');
   assert.equal(topics['conservative-fields'].diagram, topics.ftli.diagram);
   assert.equal(new Set(Object.values(topics).filter(t => t.diagram).map(t => t.diagram)).size, 1);
 });

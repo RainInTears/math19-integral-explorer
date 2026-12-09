@@ -316,6 +316,7 @@ examples["ftli-potential"] = {
 };
 examples["gauss-hemisphere"] = {
   "id": "gauss-hemisphere",
+  "modelRoute": "/sphere/gauss",
   "category": "Theorems",
   "topicIds": [
     "divergence-theorem"

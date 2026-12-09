@@ -607,6 +607,7 @@ export const topics = {
   },
   "divergence-theorem": {
     "id": "divergence-theorem",
+    "model": { "route": "/sphere/gauss", "context": "Close the unit hemisphere with a bottom disk. Its outward normal points downward." },
     "title": "Gauss' Divergence Theorem",
     "category": "Theorems",
     "quick": {
